@@ -88,7 +88,7 @@ Deno.serve(async () => {
     }
     return answer({ state: "done", found });
   } catch (e) {
-    if (String(e).includes("quotaExceeded")) return answer({ state: "limit reached, more tomorrow", found });
+    if (/quotaExceeded|rateLimitExceeded/.test(String(e))) return answer({ state: "limit reached, more tomorrow", found });
     console.error(e);
     return answer({ state: "failed" }, 500); // the reason stays in the function's log
   }
