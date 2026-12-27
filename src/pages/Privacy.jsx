@@ -35,7 +35,7 @@ export default function Privacy() {
             </section>
             <section>
               <h2>Videos from YouTube</h2>
-              <p className="soft">Selftrick uses YouTube API Services to find videos. Nothing loads from YouTube until you play one. After you press play on a video in Today, or switch it on yourself, videos in Today start by themselves without sound. You can switch that off under You, in What my feed knows. When a video plays, YouTube can see that you are watching, under <Out href="https://policies.google.com/privacy">Google’s privacy policy</Out>. By watching, you agree to <Out href="https://www.youtube.com/t/terms">YouTube’s Terms of Service</Out>.</p>
+              <p className="soft">Selftrick uses YouTube API Services to find videos. The pictures you see before a video plays come through Selftrick’s own server, so YouTube does not see you. Your browser does not contact YouTube until you play one. After you press play on a video in Today, or switch it on yourself, videos in Today start by themselves without sound. You can switch that off under You, in What my feed knows. When a video plays, YouTube can see that you are watching, under <Out href="https://policies.google.com/privacy">Google’s privacy policy</Out>. By watching, you agree to <Out href="https://www.youtube.com/t/terms">YouTube’s Terms of Service</Out>.</p>
             </section>
           </>
         )}

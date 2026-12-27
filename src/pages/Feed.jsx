@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router";
 import Check from "../components/Check.jsx";
 import { Breathe, Motion, Piano, Rail, useInView } from "../components/Lesson.jsx";
 import { NoteBox } from "../components/Note.jsx";
+import Cover from "../components/Cover.jsx";
 import Spend from "../components/Spend.jsx";
 import Watch from "../components/Watch.jsx";
 import { Curve, Flame, Icon, Routes } from "../components/ui.jsx";
@@ -268,9 +269,10 @@ function Clip({ video, onWatch, open }) {
             allowFullScreen
           />
         ) : (
-          <button type="button" aria-label={`${seen ? "Watch again" : "Watch"}: ${video.title}`} onClick={press} className="glass flex flex-col items-center justify-center gap-4 rounded-[28px] p-6 text-center">
-            <span className="round size-20 bg-white text-[#120907]"><Icon name="today" fill size={32} /></span>
-            <span className="font-bold">{seen ? "Watched. Play it again" : `Play, ${length(video.seconds)}`}</span>
+          <button type="button" aria-label={`${seen ? "Watch again" : "Watch"}: ${video.title}`} onClick={press} className="glass relative flex flex-col items-center justify-center gap-4 overflow-hidden rounded-[28px] p-6 text-center">
+            <Cover id={video.id} className={`absolute inset-x-0 w-full ${video.tall ? "inset-y-0 h-full" : "top-1/2 aspect-video -translate-y-1/2"}`} />
+            <span className="round relative size-20 bg-white text-[#120907] shadow-lg"><Icon name="today" fill size={32} /></span>
+            <span className="absolute bottom-4 rounded-full bg-[#120907] px-4 py-2 font-bold text-white">{seen ? "Watched. Play it again" : `Play, ${length(video.seconds)}`}</span>
           </button>
         )}
       </div>

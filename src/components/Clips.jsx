@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { useStore } from "../lib/store.jsx";
 import { isLong, length } from "../lib/videos.js";
+import Cover from "./Cover.jsx";
 import { Bar, Choice } from "./ui.jsx";
 import Watch from "./Watch.jsx";
 
@@ -35,12 +36,13 @@ export default function Clips({ clips: all, ask = true }) {
         {clips.map((v) => {
           const seen = s.seen.includes(v.id);
           return (
-            <li key={v.id} className="flex items-center gap-4 py-3.5">
-              <span className="min-w-0 flex-1">
+            <li key={v.id} className="flex items-start gap-4 py-3.5">
+              <span className="relative block aspect-video w-32 shrink-0 overflow-hidden rounded-xl bg-(--card) sm:w-44"><Cover id={v.id} className="size-full" /></span>
+              <span className="flex min-w-0 flex-1 flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4"><span className="min-w-0 sm:flex-1">
                 <span className="block font-bold break-words">{v.title}</span>
                 <span className="small">{length(v.seconds)}{seen && ", watched"}{s.notes[`video:${v.id}`]?.text && ", with a note"}</span>
               </span>
-              <button type="button" className="chip" aria-label={`${seen ? "Watch again" : "Watch"}: ${v.title}`} onClick={() => setWatch(v)}>{seen ? "Again" : "Watch"}</button>
+              <button type="button" className="chip" aria-label={`${seen ? "Watch again" : "Watch"}: ${v.title}`} onClick={() => setWatch(v)}>{seen ? "Again" : "Watch"}</button></span>
             </li>
           );
         })}
