@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { Link, Navigate } from "react-router";
 import { Curve } from "../components/ui.jsx";
 import { film, paths } from "../content/paths.js";
-import { levelOf, streak, visible } from "../lib/engine.js";
+import { levelOf, streak, stretch, visible } from "../lib/engine.js";
 import { useStore } from "../lib/store.jsx";
 
 export default function Won() {
@@ -15,6 +15,8 @@ export default function Won() {
   const l = s.last;
   if (!l) return <Navigate to="/today" replace />;
   const path = paths[l.id];
+  const part = path && stretch(l.id, l.lesson);
+  const at = part?.week ? part.n + 1 : path && levelOf(s, l.id);
   const can = l.kind === "focus" ? "start hard things" : l.kind === "film" ? film.can : path.lessons[l.lesson].can;
   const row = streak(s.active, today);
   const up = visible(s)[0];
@@ -31,7 +33,7 @@ export default function Won() {
           {s.prefs.streak && row > 1 && <span className="sticker text-[1.0625rem]">{row} day streak</span>}
         </div>
         <div className="flex flex-col gap-6">
-          {path && <Curve shape="high" steps={path.lessons.length} at={levelOf(s, l.id)} label={`${levelOf(s, l.id)} of ${path.lessons.length} steps done in ${path.name}`} />}
+          {path && <Curve shape="high" steps={part.of} at={at} label={`${at} of ${part.of} steps done in ${path.name}${part.week ? `, week ${part.week}` : ""}`} />}
           <section className="glass card">
             <p className="small font-bold">Next for you</p>
             <h2 className="text-[1.3rem]!">{up ? upLesson.title : "That is all for today"}</h2>

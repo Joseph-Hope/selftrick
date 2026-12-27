@@ -53,10 +53,11 @@ export const blocks = [
   { id: "big", label: "It feels too big", cue: "it feels too big", then: "I do only the first line." },
 ];
 
+// `mark` and `counts` say which answers are counted when two weeks are compared.
 // The daily check in the "Notice" stage. It can hint at someone's health, so it never leaves the device.
 export const daily = {
-  stress: { ask: "How tense was today?", more: "What was going on?", options: [[1, "Calm"], [2, "A little tense"], [3, "Tense"], [4, "Very tense"], [5, "Too much"]], heavy: 4 },
-  start: { ask: "Did you start something you had put off?", more: "What was it?", options: [[1, "Not today"], [2, "I started"], [3, "I finished it"]] },
+  stress: { ask: "How tense was today?", more: "What was going on?", options: [[1, "Calm"], [2, "A little tense"], [3, "Tense"], [4, "Very tense"], [5, "Too much"]], heavy: 4, mark: 3, counts: "tense days" },
+  start: { ask: "Did you start something you had put off?", more: "What was it?", options: [[1, "Not today"], [2, "I started"], [3, "I finished it"]], mark: 2, counts: "days started" },
 };
 
 export const helpline = "https://findahelpline.com/";

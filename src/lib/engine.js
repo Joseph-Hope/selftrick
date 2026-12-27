@@ -40,6 +40,10 @@ export const daysBetween = (a, b) => num(b) - num(a);
 const weekday = (key) => (num(key) + 3) % 7; // Monday is 0
 const weekOf = (key) => addDays(key, -weekday(key));
 
+/** Journeys are shown one week of seven steps at a time. Other paths are shown whole. `n` counts lessons from 0. */
+export const stretch = (id, n) =>
+  paths[id].journey ? { week: Math.floor(n / 7) + 1, n: n % 7, of: 7 } : { week: 0, n, of: paths[id].lessons.length };
+
 export const levelOf = (s, id) => Math.min(s.levels[id] ?? 0, paths[id].lessons.length);
 export const journeyOf = (s) => (s.plan && s.problem ? journeys[s.problem] : null);
 export const journeyWeek = (s, today) => Math.min(9, Math.max(1, Math.floor(daysBetween(s.plan.since, today) / 7) + 1));
@@ -140,7 +144,10 @@ export function reason(s, item) {
   if (item.kind === "film") return "You are learning about money or business. This one is long, so watch any part.";
   if (item.kind === "check") return "You learned this a while ago. This checks that it stuck.";
   const p = paths[item.id];
-  if (p.journey) return `This is step ${item.lesson + 1} of week one of your journey. You get one a day.`;
+  if (p.journey) {
+    const { week, n } = stretch(item.id, item.lesson);
+    return `This is step ${n + 1} of the week ${week} lessons in your journey. You get one a day.`;
+  }
   if (item.lesson && s.learned[`${item.id}:${item.lesson - 1}`]) return `You finished “${p.lessons[item.lesson - 1].title}”, so this is one step up.`;
   if (item.lesson) return `This is the step you have reached in ${p.name}.`;
   return s.picks.includes(item.id) ? `You chose ${p.name}, and this is the first step.` : `${p.name} goes with your ${journeys[s.problem].name.toLowerCase()} journey.`;

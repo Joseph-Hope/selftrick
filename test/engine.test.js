@@ -117,7 +117,14 @@ test("each journey starts with its own path and its own first week", () => {
   for (const [problem, j] of Object.entries(journeys).filter(([, j]) => j.path)) {
     const s = begin({ problem, plan: { block: "moment", when: "Morning", since: D } });
     assert.equal(s.day.queue[0].id, j.path);
-    assert.equal(paths[j.path].lessons.length, 7);
+    assert.equal(paths[j.path].lessons.length % 7, 0);
+    assert.ok(new Set(paths[j.path].lessons.map((l) => l.title)).size === paths[j.path].lessons.length);
     for (const i of s.day.queue) assert.ok(!/undefined/.test(e.reason(s, i)));
   }
+});
+
+test("a journey shows one week at a time", () => {
+  assert.deepEqual(e.stretch("money", 6), { week: 1, n: 6, of: 7 });
+  assert.deepEqual(e.stretch("money", 7), { week: 2, n: 0, of: 7 });
+  assert.deepEqual(e.stretch("piano", 2), { week: 0, n: 2, of: paths.piano.lessons.length });
 });

@@ -5,7 +5,7 @@ import { Breathe, Motion, Piano, Rail, useInView } from "../components/Lesson.js
 import Spend from "../components/Spend.jsx";
 import { Curve, Flame, Icon, Routes } from "../components/ui.jsx";
 import { film, paths } from "../content/paths.js";
-import { finish, itemKey, later, levelOf, reason, streak, visible } from "../lib/engine.js";
+import { finish, itemKey, later, levelOf, reason, streak, stretch, visible } from "../lib/engine.js";
 import { useStore } from "../lib/store.jsx";
 
 const looks = {
@@ -95,6 +95,8 @@ function Item({ item, onDone, onLater, onOpen }) {
   const isFilm = item.kind === "film";
   const path = paths[item.id];
   const lesson = isFilm ? film : path.lessons[item.lesson];
+  const part = !isFilm && stretch(item.id, item.lesson);
+  const at = part.week ? part.n : isFilm ? 0 : levelOf(s, item.id);
   const key = `${item.id}:${item.lesson}`;
   const saved = s.saved.includes(key);
   const save = () => set((x) => ({ ...x, saved: saved ? x.saved.filter((k) => k !== key) : [...x.saved, key] }));
@@ -102,7 +104,7 @@ function Item({ item, onDone, onLater, onOpen }) {
     ? "Full film, watch any part"
     : item.kind === "check"
       ? "Quick check"
-      : `${item.slow ? "Slower, step" : "Step"} ${item.lesson + 1} of ${path.lessons.length}`;
+      : `${part.week ? `Week ${part.week}, ` : ""}${item.slow ? "slower, " : ""}step ${part.n + 1} of ${part.of}`.replace(/^./, (c) => c.toUpperCase());
   const rail = (
     <>
       <Rail icon="save" label={saved ? "Saved" : "Save"} aria-pressed={saved} aria-label="Save this lesson" onClick={save} />
@@ -146,7 +148,7 @@ function Item({ item, onDone, onLater, onOpen }) {
             <p className="soft">{film.act}</p>
           </div>
         )}
-        {!isFilm && !s.prefs.adhd && <div className="max-lg:[@media(max-height:760px)]:hidden"><Curve steps={path.lessons.length} at={levelOf(s, item.id)} label={`${levelOf(s, item.id)} of ${path.lessons.length} steps done in ${path.name}`} /></div>}
+        {!isFilm && !s.prefs.adhd && <div className="max-lg:[@media(max-height:760px)]:hidden"><Curve steps={part.of} at={at} label={`${at} of ${part.of} steps done in ${path.name}${part.week ? `, week ${part.week}` : ""}`} /></div>}
         {lesson.tool === "spend" && (
           <button type="button" className="btn line" onClick={() => onOpen("spend")}>
             Open my spending notes

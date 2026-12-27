@@ -4,7 +4,7 @@ import { Choice, Heading, Page, Routes, Split } from "../components/ui.jsx";
 import { blocks, daily, helpline, ifThen, journeys, stages, times } from "../content/journeys.js";
 import { paths, skillIds } from "../content/paths.js";
 import { accountsOn } from "../lib/account.jsx";
-import { journeyOf, journeyWeek, levelOf, refill } from "../lib/engine.js";
+import { addDays, journeyOf, journeyWeek, levelOf, refill, stretch } from "../lib/engine.js";
 import { useStore } from "../lib/store.jsx";
 
 export const Welcome = () => (
@@ -99,6 +99,8 @@ export function Journey() {
   const going = about === s.problem ? journeyOf(s) : null;
   const week = going ? journeyWeek(s, today) : 0;
   const done = levelOf(s, j.path);
+  const total = paths[j.path].lessons.length;
+  const part = stretch(j.path, done);
   const all = stages(j);
   const now = all.reduce((a, x, i) => (x.from <= week ? i : a), 0);
   const plan = going && ifThen(j, s.plan.block);
@@ -126,15 +128,15 @@ export function Journey() {
             <section className="glass card">
               <h2>Week {week} of 9</h2>
               <p className="soft">
-                {done < paths[j.path].lessons.length ? `${done} of ${paths[j.path].lessons.length} steps done in week one.` : "You finished week one. The lessons for week two are still being made."}
+                {done < total ? `${part.n} of 7 steps done in the week ${part.week} lessons.` : `You finished every lesson so far. The lessons for week ${part.week} are still being made. Keep doing what helped.`}
               </p>
               <p className="mt-3">
                 <strong>If</strong> {plan.cue}, <strong>then</strong> {plan.then}
               </p>
             </section>
           )}
-          {going && j.path === "money" && s.spend.length > 0 && <SpendWeek spend={s.spend} />}
-          {going && daily[about] && <CheckWeek about={about} log={s.log} />}
+          {going && j.path === "money" && s.spend.length > 0 && <SpendWeek spend={s.spend} today={today} />}
+          {going && daily[about] && <CheckWeek about={about} log={s.log} today={today} />}
           <section className="glass card">
             <h2>Why this works</h2>
             <p className="soft text-[0.9375rem]">{j.why}</p>
@@ -162,12 +164,27 @@ const Help = () => (
   </section>
 );
 
-function CheckWeek({ about, log }) {
-  const mine = log.filter((x) => x.about === about).slice(-7);
+/** The last seven days, and the seven before them. */
+const twoWeeks = (list, today) => {
+  const from = addDays(today, -6);
+  const before = addDays(today, -13);
+  return [list.filter((x) => x.day >= from), list.filter((x) => x.day >= before && x.day < from)];
+};
+const Compare = ({ now, then }) => (
+  <p className="soft mt-1" role="note">
+    Last 7 days: <strong>{now}</strong>. The 7 days before: <strong>{then}</strong>.
+  </p>
+);
+
+function CheckWeek({ about, log, today }) {
+  const [mine, old] = twoWeeks(log.filter((x) => x.about === about).sort((a, b) => a.day.localeCompare(b.day)), today);
   if (!mine.length) return null;
+  const { counts, mark } = daily[about];
+  const say = (list) => `${list.filter((x) => x.n >= mark).length} ${counts} in ${list.length} ${list.length === 1 ? "check" : "checks"}`;
   return (
     <section>
       <h2>My daily checks</h2>
+      {old.length > 0 && <Compare now={say(mine)} then={say(old)} />}
       <dl className="rows mt-2">
         {mine.map((x) => (
           <div key={x.id} className="flex justify-between gap-4 py-2">
@@ -180,23 +197,25 @@ function CheckWeek({ about, log }) {
   );
 }
 
-function SpendWeek({ spend }) {
-  const totals = Object.entries(spend.reduce((a, x) => ({ ...a, [x.day]: (a[x.day] ?? 0) + x.amount }), {}))
-    .sort()
-    .slice(-7);
+const sum = (list) => list.reduce((a, x) => a + x.amount, 0);
+function SpendWeek({ spend, today }) {
+  const [mine, old] = twoWeeks(spend, today);
+  if (!mine.length) return null;
+  const totals = Object.entries(mine.reduce((a, x) => ({ ...a, [x.day]: (a[x.day] ?? 0) + x.amount }), {})).sort();
   return (
     <section>
       <h2>My spending notes</h2>
+      {old.length > 0 && <Compare now={sum(mine).toLocaleString("en")} then={sum(old).toLocaleString("en")} />}
       <dl className="rows mt-2">
-        {totals.map(([day, sum]) => (
+        {totals.map(([day, amount]) => (
           <div key={day} className="flex justify-between py-2">
             <dt>{dayName(day)}</dt>
-            <dd className="font-bold tabular-nums">{sum.toLocaleString("en")}</dd>
+            <dd className="font-bold tabular-nums">{amount.toLocaleString("en")}</dd>
           </div>
         ))}
         <div className="flex justify-between py-2">
           <dt className="font-bold">Together</dt>
-          <dd className="font-bold tabular-nums">{totals.reduce((a, [, n]) => a + n, 0).toLocaleString("en")}</dd>
+          <dd className="font-bold tabular-nums">{sum(mine).toLocaleString("en")}</dd>
         </div>
       </dl>
     </section>
