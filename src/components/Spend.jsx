@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import { useAccount } from "../lib/account.jsx";
 import { useStore } from "../lib/store.jsx";
 import { Icon } from "./ui.jsx";
 
-/** Spending notes: one number and one word. They stay in this browser. */
+/** Spending notes: one number and one word. */
 export default function Spend({ onClose }) {
   const { s, set, today } = useStore();
+  const { user } = useAccount();
   const box = useRef(null);
   const amountBox = useRef(null);
   const [amount, setAmount] = useState("");
@@ -58,7 +60,7 @@ export default function Spend({ onClose }) {
           </li>
         ))}
       </ul>
-      <p className="small mt-4">{mine.length ? `Together: ${mine.reduce((a, x) => a + x.amount, 0).toLocaleString("en")}. ` : ""}These notes stay in this browser.</p>
+      <p className="small mt-4">{mine.length ? `Together: ${mine.reduce((a, x) => a + x.amount, 0).toLocaleString("en")}. ` : ""}{user ? "These notes are saved in your account." : "These notes stay in this browser."}</p>
       <button type="button" className="btn mt-4 w-full" onClick={() => box.current.close()}>
         Done
       </button>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { Motion, Piano, Rail, useInView } from "../components/Lesson.jsx";
+import Check from "../components/Check.jsx";
+import { Breathe, Motion, Piano, Rail, useInView } from "../components/Lesson.jsx";
 import Spend from "../components/Spend.jsx";
 import { Curve, Flame, Icon, Routes } from "../components/ui.jsx";
 import { film, paths } from "../content/paths.js";
@@ -11,6 +12,8 @@ const looks = {
   piano: ["#c8240d", "rgb(255 122 31 / .9)", "#1a0e33", "rgb(124 58 237 / .75)"],
   invest: ["#120907", "rgb(200 36 13 / .85)", "#08060d", "rgb(124 58 237 / .6)"],
   money: ["#a81b0a", "rgb(255 122 31 / .3)", "#2a1259", "rgb(168 85 247 / .6)"],
+  stress: ["#120907", "rgb(255 122 31 / .5)", "#120a24", "rgb(168 85 247 / .6)"],
+  start: ["#a81b0a", "rgb(255 122 31 / .7)", "#24123f", "rgb(168 85 247 / .55)"],
   business: ["#8f1408", "rgb(255 122 31 / .5)", "#3a1a78", "rgb(168 85 247 / .45)"],
   health: ["#120907", "rgb(255 122 31 / .45)", "#120a24", "rgb(168 85 247 / .5)"],
   people: ["#a81b0a", "rgb(255 122 31 / .55)", "#24123f", "rgb(124 58 237 / .7)"],
@@ -22,7 +25,7 @@ export default function Feed() {
   const go = useNavigate();
   const box = useRef(null);
   const [say, setSay] = useState("");
-  const [spend, setSpend] = useState(false);
+  const [open, setOpen] = useState(null); // which small window is open: "spend" or "log"
   const items = visible(s);
   const did = s.day.did.length;
   const total = did + s.day.queue.length;
@@ -68,19 +71,20 @@ export default function Feed() {
       </div>
       <div ref={box} tabIndex={-1} className="feed h-full overflow-y-auto outline-none">
         {items.map((item) => (
-          <Item key={itemKey(item) + (item.slow ? "s" : "")} item={item} onDone={() => done(item)} onLater={() => notYet(item)} onSpend={() => setSpend(true)} />
+          <Item key={itemKey(item) + (item.slow ? "s" : "")} item={item} onDone={() => done(item)} onLater={() => notYet(item)} onOpen={setOpen} />
         ))}
         <End empty={!items.length} did={did} more={s.day.queue.length > 0} />
       </div>
       <p role="status" className={say ? "absolute inset-x-6 top-20 z-3 mx-auto w-fit rounded-2xl bg-white px-5 py-3 text-center font-semibold text-[#241009]" : "sr-only"}>
         {say}
       </p>
-      {spend && <Spend onClose={() => setSpend(false)} />}
+      {open === "spend" && <Spend onClose={() => setOpen(null)} />}
+      {open === "log" && <Check about={s.problem} onClose={() => setOpen(null)} />}
     </main>
   );
 }
 
-function Item({ item, onDone, onLater, onSpend }) {
+function Item({ item, onDone, onLater, onOpen }) {
   const { s, set } = useStore();
   const go = useNavigate();
   const ref = useRef(null);
@@ -109,7 +113,7 @@ function Item({ item, onDone, onLater, onSpend }) {
     <section ref={ref} aria-label={lesson.title} className="relative flex flex-col overflow-hidden px-6 pb-28 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14 lg:pr-10 lg:pl-68 lg:pt-24 lg:pb-12" style={{ background: bg, "--bg": bg }}>
       <div aria-hidden="true" className="absolute inset-0" style={{ background: s.prefs.calm ? "none" : `radial-gradient(circle at 20% 22%, ${lamp}, transparent 58%)` }} />
       <div aria-hidden="true" className="dots absolute inset-0 [mask-image:linear-gradient(200deg,#000,transparent_55%)]" />
-      <div className="relative mt-20 mb-5 min-h-72 flex-1 max-[700px]:[@media(max-height:760px)]:min-h-56 lg:m-0 lg:min-h-0" style={lesson.notes ? { marginTop: 0 } : undefined}>
+      <div className="relative mt-20 mb-5 min-h-60 flex-1 max-[700px]:[@media(max-height:760px)]:min-h-56 lg:m-0 lg:min-h-0" style={lesson.notes ? { marginTop: 0 } : undefined}>
         {isFilm ? (
           <div className="absolute inset-0 -mx-6 grid place-items-center bg-black lg:mx-0 lg:rounded-3xl">
             <a href={film.url} target="_blank" rel="noreferrer" className="flex flex-col items-center gap-3 text-center">
@@ -122,6 +126,8 @@ function Item({ item, onDone, onLater, onSpend }) {
           </div>
         ) : lesson.notes ? (
           <Piano lesson={lesson} slow={item.slow} rail={rail} />
+        ) : lesson.breath ? (
+          <Breathe rail={rail} />
         ) : (
           <Motion lesson={lesson} slow={item.slow} live={live} rail={rail} />
         )}
@@ -140,13 +146,18 @@ function Item({ item, onDone, onLater, onSpend }) {
             <p className="soft">{film.act}</p>
           </div>
         )}
-        {!isFilm && !s.prefs.adhd && <div className="max-lg:[@media(max-height:700px)]:hidden"><Curve steps={path.lessons.length} at={levelOf(s, item.id)} label={`${levelOf(s, item.id)} of ${path.lessons.length} steps done in ${path.name}`} /></div>}
+        {!isFilm && !s.prefs.adhd && <div className="max-lg:[@media(max-height:760px)]:hidden"><Curve steps={path.lessons.length} at={levelOf(s, item.id)} label={`${levelOf(s, item.id)} of ${path.lessons.length} steps done in ${path.name}`} /></div>}
         {lesson.tool === "spend" && (
-          <button type="button" className="btn line" onClick={onSpend}>
+          <button type="button" className="btn line" onClick={() => onOpen("spend")}>
             Open my spending notes
           </button>
         )}
-        {s.prefs.adhd && !isFilm && (
+        {lesson.tool === "log" && item.id === s.problem && (
+          <button type="button" className="btn line" onClick={() => onOpen("log")}>
+            Write today’s check
+          </button>
+        )}
+        {(s.prefs.adhd || lesson.tool === "with") && !isFilm && (
           <button type="button" className="btn line" onClick={() => go("/with", { state: { task: lesson.did || lesson.notes ? lesson.title : lesson.tip.split(/(?<=[.?!]) /)[0].replace(/\.$/, ""), tiny: lesson.tiny } })}>
             Do it with me
           </button>

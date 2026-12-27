@@ -23,9 +23,9 @@ const account = (row = null) => ({
 const sync = (api, local, meta, user = "ana") => syncOnce({ api, user, meta, local, today: D });
 
 test("health hints and parked thoughts never leave the device", () => {
-  const s = begin({ thoughts: [{ id: "1", text: "secret" }], sessions: 4, focus: { task: "secret" }, prefs: { ...e.defaults.prefs, adhd: true, letters: "easy", calm: true } });
+  const s = begin({ thoughts: [{ id: "1", text: "secret" }], log: [{ id: "2", day: D, about: "stress", n: 5, what: "secret" }], sessions: 4, focus: { task: "secret" }, prefs: { ...e.defaults.prefs, adhd: true, letters: "easy", calm: true } });
   const text = JSON.stringify(toCloud(s));
-  for (const word of ["secret", "adhd", "easy", "calm", "sessions"]) assert.ok(!text.includes(word), word);
+  for (const word of ["secret", "adhd", "easy", "calm", "sessions", "log"]) assert.ok(!text.includes(word), word);
   const back = fromCloud(toCloud(begin()), s);
   assert.equal(back.prefs.adhd, true);
   assert.equal(back.thoughts.length, 1);

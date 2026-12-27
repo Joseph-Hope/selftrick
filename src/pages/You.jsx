@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Choice, Heading, Page, RowLink, Split } from "../components/ui.jsx";
+import { helpline } from "../content/journeys.js";
 import { film, paths } from "../content/paths.js";
 import { levelOf, refill } from "../lib/engine.js";
 import { accountsOn, useAccount } from "../lib/account.jsx";
@@ -46,7 +47,7 @@ export function You() {
           )}
         </div>
       </Split>
-      <p className="small max-w-2xl">Selftrick is not an emergency service. If you may be in danger, contact your local emergency number or someone you trust.</p>
+      <p className="small max-w-2xl">Selftrick is not an emergency service. If you may be in danger, contact your local emergency number or someone you trust. You can also <a href={helpline} target="_blank" rel="noreferrer" className="font-bold underline underline-offset-4">find a free helpline</a>.</p>
     </Page>
   );
 }

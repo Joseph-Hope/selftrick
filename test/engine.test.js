@@ -82,7 +82,7 @@ test("every path can be finished without getting stuck", () => {
     day = e.addDays(day, 1);
     s = e.openDay(s, day);
   }
-  for (const id of Object.keys(paths)) assert.equal(e.levelOf(s, id), paths[id].lessons.length, id);
+  for (const id of ["money", ...e.feedPaths(s)]) assert.equal(e.levelOf(s, id), paths[id].lessons.length, id);
 });
 
 test("two rest days a week keep the streak, a third breaks it", () => {
@@ -102,7 +102,7 @@ test("the content is complete", () => {
   for (const [id, p] of Object.entries(paths))
     for (const l of p.lessons) {
       assert.ok(l.title && l.tip && l.can, `${id}: ${l.title}`);
-      assert.ok(l.notes || (l.words?.length === 3 && l.say?.length === 2), `${id}: ${l.title}`);
+      assert.ok(l.notes || l.breath || (l.words?.length === 3 && l.say?.length === 2), `${id}: ${l.title}`);
     }
   for (const j of Object.values(journeys)) if (j.path) assert.ok(paths[j.path].journey);
   for (const w of Object.values(ways)) assert.equal(w.steps.length, 3);
@@ -111,4 +111,13 @@ test("the content is complete", () => {
 test("every item in the feed can explain itself", () => {
   const s = begin({ ...money, picks: ["piano"] });
   for (const i of s.day.queue) assert.ok(!/undefined/.test(e.reason(s, i)));
+});
+
+test("each journey starts with its own path and its own first week", () => {
+  for (const [problem, j] of Object.entries(journeys).filter(([, j]) => j.path)) {
+    const s = begin({ problem, plan: { block: "moment", when: "Morning", since: D } });
+    assert.equal(s.day.queue[0].id, j.path);
+    assert.equal(paths[j.path].lessons.length, 7);
+    for (const i of s.day.queue) assert.ok(!/undefined/.test(e.reason(s, i)));
+  }
 });

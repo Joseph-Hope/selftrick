@@ -27,6 +27,6 @@ npm run build   # make the version to publish
 
 - The feed ends each day. No endless scroll.
 - ADHD mode is open to everyone. The app never asks about a diagnosis and does not treat ADHD.
-- ADHD mode, reading settings and parked thoughts never go to the account, because they could hint at someone's health. The database refuses them too.
+- ADHD mode, reading settings, daily checks and parked thoughts never go to the account, because they could hint at someone's health. The database refuses them too.
 - Lessons about money explain ideas. They never say what to buy.
 - No invented users, results or reviews.

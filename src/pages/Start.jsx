@@ -1,6 +1,7 @@
-import { Link, Navigate, useNavigate } from "react-router";
+import { useState } from "react";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
 import { Choice, Heading, Page, Routes, Split } from "../components/ui.jsx";
-import { blocks, ifThen, journeys, stages, times } from "../content/journeys.js";
+import { blocks, daily, helpline, ifThen, journeys, stages, times } from "../content/journeys.js";
 import { paths, skillIds } from "../content/paths.js";
 import { accountsOn } from "../lib/account.jsx";
 import { journeyOf, journeyWeek, levelOf, refill } from "../lib/engine.js";
@@ -33,22 +34,30 @@ export const Welcome = () => (
   </main>
 );
 
+/** The problem on screen: the one being looked at, or the one the journey is about. */
+const useAbout = () => {
+  const { s } = useStore();
+  const asked = useSearchParams()[0].get("about");
+  return journeys[asked]?.path ? asked : s.problem;
+};
+
 export function Problem() {
-  const { s, set } = useStore();
+  const { s } = useStore();
+  const [picked, setPicked] = useState(s.problem); // it becomes the journey only once there is a plan
   return (
     <Page title="What feels hardest right now?" bare className="pb-10">
       <Split>
         <div className="flex flex-col gap-6 lg:sticky lg:top-14">
           <Heading sub="Pick one. We will work on it together for nine weeks.">What feels hardest right now?</Heading>
           <div className="hidden flex-col gap-2.5 lg:flex">
-            <Actions s={s} />
+            <Actions picked={picked} />
           </div>
         </div>
         <div className="rows">
           {Object.entries(journeys).map(([id, j]) => {
-            const on = s.problem === id;
+            const on = picked === id;
             return (
-              <button key={id} type="button" aria-pressed={on} disabled={!j.path} onClick={() => set({ problem: id })} className="flex min-h-[70px] w-full items-center gap-3.5 py-2.5 text-left">
+              <button key={id} type="button" aria-pressed={on} disabled={!j.path} onClick={() => setPicked(id)} className="flex min-h-[70px] w-full items-center gap-3.5 py-2.5 text-left">
                 <span className="min-w-0 flex-1">
                   <span className={`block text-[1.55rem] leading-tight font-bold tracking-tight ${j.path ? "" : "text-(--soft)"}`}>{j.name}</span>
                   <span className="small">{j.say}</span>
@@ -64,15 +73,15 @@ export function Problem() {
         </div>
       </Split>
       <div className="flex flex-col gap-2.5 lg:hidden">
-        <Actions s={s} />
+        <Actions picked={picked} />
       </div>
     </Page>
   );
 }
-const Actions = ({ s }) => (
+const Actions = ({ picked }) => (
   <>
-    {s.problem && (
-      <Link to="/journey" className="btn">
+    {picked && (
+      <Link to={`/journey?about=${picked}`} className="btn">
         Show me my journey
       </Link>
     )}
@@ -84,9 +93,10 @@ const Actions = ({ s }) => (
 
 export function Journey() {
   const { s, today } = useStore();
-  const j = journeys[s.problem];
+  const about = useAbout();
+  const j = journeys[about];
   if (!j?.path) return <Navigate to="/problem" replace />;
-  const going = journeyOf(s);
+  const going = about === s.problem ? journeyOf(s) : null;
   const week = going ? journeyWeek(s, today) : 0;
   const done = levelOf(s, j.path);
   const all = stages(j);
@@ -123,12 +133,14 @@ export function Journey() {
               </p>
             </section>
           )}
-          {going && s.spend.length > 0 && <SpendWeek spend={s.spend} />}
+          {going && j.path === "money" && s.spend.length > 0 && <SpendWeek spend={s.spend} />}
+          {going && daily[about] && <CheckWeek about={about} log={s.log} />}
           <section className="glass card">
             <h2>Why this works</h2>
             <p className="soft text-[0.9375rem]">{j.why}</p>
           </section>
-          <Link to={going ? "/today" : "/plan"} className="btn">
+          {j.help && <Help />}
+          <Link to={going ? "/today" : `/plan?about=${about}`} className="btn">
             {going ? "Go to today" : "Make my plan"}
           </Link>
           {going && (
@@ -143,6 +155,31 @@ export function Journey() {
 }
 
 const dayName = (key) => new Date(`${key}T12:00:00`).toLocaleDateString("en", { weekday: "long", day: "numeric", month: "short" });
+const Help = () => (
+  <section className="glass card">
+    <h2>If it feels like too much</h2>
+    <p className="soft text-[0.9375rem]">These lessons are not treatment. If worry stops you from living your days, talk to a doctor or someone you trust. You can also <a href={helpline} target="_blank" rel="noreferrer" className="font-bold underline underline-offset-4">find a free helpline in your country</a>.</p>
+  </section>
+);
+
+function CheckWeek({ about, log }) {
+  const mine = log.filter((x) => x.about === about).slice(-7);
+  if (!mine.length) return null;
+  return (
+    <section>
+      <h2>My daily checks</h2>
+      <dl className="rows mt-2">
+        {mine.map((x) => (
+          <div key={x.id} className="flex justify-between gap-4 py-2">
+            <dt className="min-w-0">{dayName(x.day)}{x.what && <span className="small block break-words">{x.what}</span>}</dt>
+            <dd className="shrink-0 font-bold">{daily[about].options.find(([n]) => n === x.n)?.[1]}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
 function SpendWeek({ spend }) {
   const totals = Object.entries(spend.reduce((a, x) => ({ ...a, [x.day]: (a[x.day] ?? 0) + x.amount }), {}))
     .sort()
@@ -169,15 +206,17 @@ function SpendWeek({ spend }) {
 export function Plan() {
   const { s, set, today } = useStore();
   const go = useNavigate();
-  const j = journeys[s.problem];
+  const about = useAbout();
+  const j = journeys[about];
   if (!j?.path) return <Navigate to="/problem" replace />;
-  const draft = s.draft ?? { block: s.plan?.block ?? "moment", when: s.plan?.when ?? "Morning" };
+  const old = about === s.problem ? s.plan : null;
+  const draft = s.draft ?? { block: old?.block ?? "moment", when: old?.when ?? "Morning" };
   const edit = (x) => set({ draft: { ...draft, ...x } });
   const plan = ifThen(j, draft.block);
   const start = () => {
     set((x) => {
       const { draft: _, ...rest } = x;
-      return refill({ ...rest, started: true, plan: { ...draft, since: x.plan?.since ?? today } }, today);
+      return refill({ ...rest, started: true, problem: about, plan: { ...draft, since: old?.since ?? today } }, today);
     });
     go("/today");
   };
@@ -202,7 +241,7 @@ export function Plan() {
           </section>
           <p className="soft text-[0.9375rem]">People who plan for the obstacle reach more of their goals. The effect is real but modest, so check how it goes each week.</p>
           <button type="button" className="btn" onClick={start}>
-            {s.plan ? "Save my plan" : "Start day one"}
+            {old ? "Save my plan" : "Start day one"}
           </button>
         </div>
       </Split>

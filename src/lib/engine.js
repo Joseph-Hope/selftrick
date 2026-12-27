@@ -26,6 +26,7 @@ export const defaults = {
   filmDone: false,
   saved: [],
   thoughts: [],
+  log: [], // daily checks: { id, day, about, n, what }. They stay on the device.
   wishes: [],
   spend: [],
   focus: null,

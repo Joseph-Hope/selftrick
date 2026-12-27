@@ -48,11 +48,12 @@ test("someone who is not signed in reaches nothing", async () => {
   await assert.rejects(as(null, "select delete_my_account()"), /permission denied/);
 });
 
-test("the database refuses ADHD mode, reading settings and parked thoughts", async () => {
+test("the database refuses ADHD mode, reading settings, daily checks and parked thoughts", async () => {
   const { save } = await start();
   await assert.rejects(save(ANA, { ...mine, prefs: { adhd: true } }), /health_hints/);
   await assert.rejects(save(ANA, { ...mine, prefs: { letters: "easy" } }), /health_hints/);
   await assert.rejects(save(ANA, { ...mine, thoughts: [] }), /health_hints/);
+  await assert.rejects(save(ANA, { ...mine, log: [] }), /health_hints/);
 });
 
 test("deleting an account removes that person's row and nobody else's", async () => {

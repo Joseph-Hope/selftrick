@@ -73,6 +73,42 @@ export function Motion({ lesson, slow, live, rail }) {
   );
 }
 
+const IN = 4;
+const OUT = 6; // ten seconds together, about six slow breaths a minute
+
+/** A circle to breathe with. It starts only when asked, and stops after two minutes. */
+export function Breathe({ rail }) {
+  const still = useStill();
+  const [t, setT] = useState(-1); // seconds since the start, or -1 when it is not running
+  const on = t >= 0;
+  useEffect(() => {
+    if (!on) return;
+    const tick = setInterval(() => setT((x) => (x >= 119 ? -1 : x + 1)), 1000);
+    return () => clearInterval(tick);
+  }, [on]);
+  const at = t % (IN + OUT);
+  const inward = on && at < IN;
+  const left = inward ? IN - at : IN + OUT - at;
+  return (
+    <>
+      <div className="absolute inset-0 right-16 grid place-items-center lg:right-20" style={{ containerType: "size" }}>
+        <div className="relative grid aspect-square w-[min(86cqw,92cqh)] place-items-center">
+          <span aria-hidden="true" className="absolute inset-0 rounded-full border-2 border-white/35" />
+          <span aria-hidden="true" className="absolute inset-0 rounded-full bg-(--hot)/75" style={{ transform: `scale(${still ? 0.7 : inward ? 0.96 : 0.5})`, transition: still ? "none" : `transform ${inward ? IN : on ? OUT : 1}s ease-in-out` }} />
+          <p className="relative text-center font-bold">
+            <span role="status" className="block text-[1.4rem] lg:text-3xl">{!on ? "Ready" : inward ? "Breathe in" : "Breathe out"}</span>
+            {on && <span aria-hidden="true" className="block text-4xl tabular-nums">{left}</span>}
+          </p>
+        </div>
+      </div>
+      <div className="absolute right-0 bottom-1 flex flex-col gap-2">
+        <Rail icon={on ? "pause" : "today"} label={on ? "Stop" : "Start"} onClick={() => setT(on ? -1 : 0)} />
+        {rail}
+      </div>
+    </>
+  );
+}
+
 const WHITE = ["C", "D", "E", "F", "G"];
 
 /** A small piano. The key to press next lights up, and the lesson can play itself. */
