@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, Navigate } from "react-router";
 import { Heading, Page } from "../components/ui.jsx";
 import Watch from "../components/Watch.jsx";
+import { greatOf, greats } from "../content/greats.js";
 import { paths } from "../content/paths.js";
 import { useAccount } from "../lib/account.jsx";
 import { decide, length, waiting } from "../lib/videos.js";
@@ -27,8 +28,8 @@ export default function Videos() {
 
   const choose = async (v, status, said) => {
     try {
-      // A lesson shows one video, so choosing a new one puts the old one back in the list.
-      const before = status === "approved" && rows.find((r) => r.status === "approved" && r.path === v.path && r.lesson === v.lesson);
+      // A lesson shows one video, so choosing a new one puts the old one back in the list. A person can have many.
+      const before = !greatOf(v) && status === "approved" && rows.find((r) => r.status === "approved" && r.path === v.path && r.lesson === v.lesson);
       if (before) await decide(before.id, "suggested");
       await decide(v.id, status);
       setNote(said);
@@ -37,7 +38,7 @@ export default function Videos() {
     }
     load();
   };
-  const groups = Object.entries(Object.groupBy(rows ?? [], (v) => `${v.path}:${v.lesson}`)).filter(([, g]) => paths[g[0].path]?.lessons[g[0].lesson]);
+  const groups = Object.entries(Object.groupBy(rows ?? [], (v) => `${v.path}:${v.lesson}${greatOf(v) ? v.status : ""}`)).filter(([, g]) => greats[greatOf(g[0])] ?? paths[g[0].path]?.lessons[g[0].lesson]);
   const open = groups.filter(([, g]) => !g.some((v) => v.status === "approved"));
   const done = groups.filter(([, g]) => g.some((v) => v.status === "approved"));
 
@@ -47,8 +48,8 @@ export default function Videos() {
         <h2 className="big text-[1.9rem]!">{title}</h2>
         {some.map(([key, g]) => (
           <section key={key} className="border-b border-(--line) pb-5">
-            <p className="small">{paths[g[0].path].name}, step {g[0].lesson + 1}</p>
-            <h3 className="text-lg font-bold">{paths[g[0].path].lessons[g[0].lesson].title}</h3>
+            <p className="small">{greatOf(g[0]) ? "Learn from the greats" : `${paths[g[0].path].name}, step ${g[0].lesson + 1}`}</p>
+            <h3 className="text-lg font-bold">{greats[greatOf(g[0])]?.name ?? paths[g[0].path].lessons[g[0].lesson].title}</h3>
             <ul className="mt-2 flex flex-col gap-4">
               {g.map((v) => (
                 <li key={v.id} className="glass card flex flex-col gap-3 lg:flex-row lg:items-center">
@@ -58,7 +59,7 @@ export default function Videos() {
                   </span>
                   <span className="flex flex-wrap gap-2">
                     <button type="button" className="chip" aria-label={`Watch ${v.title}`} onClick={() => setWatch(v)}>Watch</button>
-                    {v.status !== "approved" && <button type="button" className="chip" aria-label={`Use ${v.title}`} onClick={() => choose(v, "approved", "Saved. People see it in the lesson now.")}>Use it</button>}
+                    {v.status !== "approved" && <button type="button" className="chip" aria-label={`Use ${v.title}`} onClick={() => choose(v, "approved", "Saved. People can see it now.")}>Use it</button>}
                     <button type="button" className="chip" aria-label={`Remove ${v.title}`} onClick={() => choose(v, "rejected", "Removed. It will not be suggested again.")}>No</button>
                   </span>
                 </li>
@@ -75,7 +76,7 @@ export default function Videos() {
       {!rows && !note && <p className="soft">One moment</p>}
       {rows && !groups.length && <p className="soft">No suggestions yet. New ones arrive once a day.</p>}
       {list("Waiting for you", open)}
-      {list("In lessons now", done)}
+      {list("People see these now", done)}
       {watch && <Watch video={watch} onClose={() => setWatch(null)} />}
     </Page>
   );

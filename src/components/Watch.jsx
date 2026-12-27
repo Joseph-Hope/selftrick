@@ -14,7 +14,7 @@ export default function Watch({ video, onClose }) {
         </button>
       </div>
       <iframe
-        className="mt-4 aspect-video min-h-[200px] w-full rounded-xl bg-black"
+        className={`mt-4 rounded-xl bg-black ${video.tall ? "mx-auto block aspect-[9/16] h-[min(62dvh,40rem)] max-w-full" : "aspect-video min-h-[200px] w-full"}`}
         src={`https://www.youtube-nocookie.com/embed/${video.id}?rel=0`}
         title={video.title}
         allow="encrypted-media; picture-in-picture; fullscreen"

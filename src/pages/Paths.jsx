@@ -1,9 +1,12 @@
 import { Link, Navigate, useNavigate, useParams } from "react-router";
+import Clips from "../components/Clips.jsx";
 import { Curve, Heading, Icon, Page, Split } from "../components/ui.jsx";
 import { journeys } from "../content/journeys.js";
 import { buffett, film, paths, skillIds } from "../content/paths.js";
+import { greats } from "../content/greats.js";
 import { feedPaths, itemKey, journeyOf, journeyWeek, levelOf, refill } from "../lib/engine.js";
 import { useStore } from "../lib/store.jsx";
+import { useClips } from "../lib/videos.js";
 
 const widths = { piano: "125%", invest: "100%", business: "92%", health: "78%", people: "66%" };
 
@@ -16,6 +19,7 @@ const front = (id, today) => (x) => {
 };
 
 export function Paths() {
+  const clips = useClips() ?? [];
   const { s, today } = useStore();
   const mine = feedPaths(s);
   const j = journeyOf(s);
@@ -52,10 +56,12 @@ export function Paths() {
         </div>
         <section className="flex flex-col gap-3">
           <h2 className="big text-[1.9rem]!">Learn from the greats</h2>
-          <Link to="/buffett" className="flex flex-col gap-1 rounded-[18px] bg-(--btn) px-5 py-4 text-(--btnink)">
-            <span className="text-xl font-bold" style={{ fontStretch: "110%" }}>Warren Buffett</span>
-            <span>Patience, value and owning good businesses</span>
-          </Link>
+          {Object.entries(greats).filter(([id, g]) => g.to || clips.some((v) => v.path === `by-${id}`)).map(([id, g]) => (
+            <Link key={id} to={g.to ?? `/learn/${id}`} className="flex flex-col gap-1 rounded-[18px] bg-(--btn) px-5 py-4 text-(--btnink)">
+              <span className="text-xl font-bold" style={{ fontStretch: "110%" }}>{g.name}</span>
+              <span>{g.line}</span>
+            </Link>
+          ))}
           <a href={film.url} target="_blank" rel="noreferrer" className="flex flex-col gap-1 rounded-[18px] border-[1.5px] border-(--edge) px-5 py-4">
             <span className="text-xl font-bold" style={{ fontStretch: "110%" }}>{film.title}</span>
             <span className="soft">Full films at {film.owner}, in a new tab</span>
@@ -120,6 +126,7 @@ export function Path() {
 }
 
 export function Buffett() {
+  const clips = (useClips() ?? []).filter((v) => v.path === "by-buffett");
   const { s, set, today } = useStore();
   const go = useNavigate();
   const finished = levelOf(s, "invest") >= paths.invest.lessons.length;
@@ -140,6 +147,12 @@ export function Buffett() {
               </li>
             ))}
           </ol>
+          {clips.length > 0 && (
+            <section className="mt-8">
+              <h2>Short videos</h2>
+              <Clips clips={clips} />
+            </section>
+          )}
         </div>
         <div className="flex flex-col gap-3">
           {!finished && (

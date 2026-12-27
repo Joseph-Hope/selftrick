@@ -1,21 +1,21 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { greatOf } from "../content/greats.js";
 import { getClient } from "./account.jsx";
 
 const URL = import.meta.env.VITE_SUPABASE_URL;
 const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-const FIELDS = "id,path,lesson,title,channel,seconds";
+const FIELDS = "id,path,lesson,title,channel,seconds,tall";
 
 // Approved videos are the same for everyone, so this sends nothing about the person. It asks once per visit.
 let asked;
 const approved = () =>
   (asked ??= fetch(`${URL}/rest/v1/videos?select=${FIELDS}&status=eq.approved`, { headers: { apikey: KEY } })
     .then((r) => (r.ok ? r.json() : []))
-    .catch(() => [])
-    .then((rows) => new Map(rows.map((v) => [`${v.path}:${v.lesson}`, v]))));
+    .catch(() => []));
 
-/** Approved videos by "path:lesson". Lessons work without them, so a failed request only means no videos. */
-export function useVideos() {
-  const [videos, setVideos] = useState(new Map());
+/** Every approved video, or null until they arrive. Everything works without them, so a failed request only means no videos. */
+function useApproved() {
+  const [videos, setVideos] = useState(URL ? null : []);
   useEffect(() => {
     if (!URL) return;
     let here = true;
@@ -25,6 +25,18 @@ export function useVideos() {
     };
   }, []);
   return videos;
+}
+
+/** Approved lesson videos by "path:lesson". */
+export function useVideos() {
+  const rows = useApproved();
+  return useMemo(() => new Map((rows ?? []).filter((v) => !greatOf(v)).map((v) => [`${v.path}:${v.lesson}`, v])), [rows]);
+}
+
+/** Approved short videos from people, or null until they arrive. */
+export function useClips() {
+  const rows = useApproved();
+  return useMemo(() => rows && rows.filter(greatOf), [rows]);
 }
 
 export const length = (s) => (s < 60 ? "under a minute" : `${Math.round(s / 60)} min`);

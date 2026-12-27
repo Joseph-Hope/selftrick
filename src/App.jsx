@@ -9,13 +9,14 @@ import { Buffett, Path, Paths } from "./pages/Paths.jsx";
 import Privacy from "./pages/Privacy.jsx";
 import Progress from "./pages/Progress.jsx";
 import { Areas, Journey, Level, Plan, Problem, Welcome } from "./pages/Start.jsx";
+import Great from "./pages/Great.jsx";
 import Videos from "./pages/Videos.jsx";
 import Won from "./pages/Won.jsx";
 import { FeedKnows, Look, You } from "./pages/You.jsx";
 
 const tabs = [
   ["today", "Today", ["today", "won", "with"]],
-  ["paths", "Paths", ["paths", "journey", "buffett"]],
+  ["paths", "Paths", ["paths", "journey", "buffett", "learn"]],
   ["board", "Board", ["board"]],
   ["progress", "Progress", ["progress"]],
   ["you", "You", ["you", "adhd", "account", "privacy", "videos"]],
@@ -37,6 +38,7 @@ export default function App() {
         <Route path="/level" element={<Level />} />
         <Route path="/account" element={<Account />} />
         <Route path="/privacy" element={<Privacy />} />
+        <Route path="/learn/:id" element={<Great />} />
         <Route path="/videos" element={<Videos />} />
         <Route path="/join" element={<Join />} />
         <Route path="/focus" element={<Focus />} />

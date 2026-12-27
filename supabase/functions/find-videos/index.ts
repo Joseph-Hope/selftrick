@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.121.0";
-import { choose, details, playable, wanted } from "./choose.js";
+import { choose, chooseFrom, details, official, playable, wanted, wantedFrom } from "./choose.js";
+import { people } from "./people.js";
 import { topics } from "./topics.js";
 
 const LIMIT = 60; // searches in one run. YouTube's free limit is 100 a day.
@@ -18,7 +19,7 @@ Deno.serve(async () => {
     if (!res.ok) throw new Error(`YouTube ${what} answered ${res.status}: ${(await res.json().catch(() => null))?.error?.errors?.[0]?.reason ?? ""}`);
     return (await res.json()).items ?? [];
   };
-  const look = (ids: string[]) => (ids.length ? youtube("videos", { part: "snippet,contentDetails,status,statistics", id: ids.join(","), maxResults: "50" }) : []);
+  const look = (ids: string[]) => (ids.length ? youtube("videos", { part: "snippet,contentDetails,status,statistics,player", id: ids.join(","), maxResults: "50", maxWidth: "640", maxHeight: "640" }) : []);
 
   try {
     await look(["jNQXAC9IVRw"]); // a cheap call first, so a wrong key does not use up today's run
@@ -41,15 +42,41 @@ Deno.serve(async () => {
 
     const known = new Set(rows.map((r) => r.id));
     let found = 0;
-    for (const [topic, room] of wanted(topics, rows).slice(0, LIMIT)) {
-      const hits = await youtube("search", { part: "id", type: "video", q: topics[topic as keyof typeof topics], maxResults: "25", safeSearch: "strict", videoEmbeddable: "true", relevanceLanguage: "en" });
-      const picks = choose(await look(hits.map((h: { id: { videoId: string } }) => h.id.videoId)), known, room);
-      if (!picks.length) continue;
-      const [path, lesson] = topic.split(":");
-      const { error } = await db.from("videos").insert(picks.map((v) => ({ ...details(v), path, lesson: Number(lesson) })));
+    let left = LIMIT;
+    const keep = async (picks: { id: string }[], path: string, lesson: number) => {
+      if (!picks.length) return;
+      const { error } = await db.from("videos").insert(picks.map((v) => ({ ...details(v), path, lesson })));
       if (error) throw error;
       picks.forEach((v) => known.add(v.id));
       found += picks.length;
+    };
+    const search = async (params: Record<string, string>) => {
+      left--;
+      const hits = await youtube("search", { part: "id", type: "video", maxResults: "25", safeSearch: "strict", videoEmbeddable: "true", relevanceLanguage: "en", ...params });
+      return look(hits.map((h: { id: { videoId: string } }) => h.id.videoId));
+    };
+
+    for (const [id, room] of wantedFrom(people, rows)) {
+      const person = people[id as keyof typeof people];
+      let more = room;
+      for (const handle of person.handles) {
+        if (more <= 0 || left <= 0) break;
+        const [channel] = await youtube("channels", { part: "snippet,statistics", forHandle: handle });
+        if (!official(person, channel)) {
+          console.warn(`Skipped @${handle}: not the channel we expect`);
+          continue;
+        }
+        const picks = chooseFrom(person, await search({ channelId: channel.id, q: person.search, videoDuration: "short" }), known, more);
+        await keep(picks, `by-${id}`, 0);
+        more -= picks.length;
+      }
+    }
+
+    for (const [topic, room] of wanted(topics, rows)) {
+      if (left <= 0) break;
+      const picks = choose(await search({ q: topics[topic as keyof typeof topics] }), known, room);
+      const [path, lesson] = topic.split(":");
+      await keep(picks, path, Number(lesson));
     }
     return answer({ state: "done", found });
   } catch (e) {
