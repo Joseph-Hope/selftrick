@@ -16,7 +16,7 @@ function download(state) {
 }
 
 export function You() {
-  const { s, set, pref, today, erase, saves } = useStore();
+  const { s, set, pref, today, erase, saves, quiet } = useStore();
   const { user, admin } = useAccount();
   const go = useNavigate();
   const [sure, setSure] = useState(false);
@@ -28,6 +28,7 @@ export function You() {
         <div className="flex flex-col gap-5">
           <Choice label="Lessons in my feed each day" options={[[3, "3"], [6, "6"]]} value={s.prefs.perDay} onPick={(perDay) => set((x) => refill({ ...x, prefs: { ...x.prefs, perDay } }, today))} />
           <Choice label="Daily streak" options={onOff} value={s.prefs.streak} onPick={(streak) => pref({ streak })} />
+          <Quiet p={s.prefs} pref={pref} on={quiet} />
         </div>
         <div className="rows">
           {accountsOn && <RowLink to="/account" title={user ? "My account" : "Save my progress"} text={user ? `Signed in as ${user.email}` : "Keep it safe and use it on another device"} />}
@@ -55,6 +56,32 @@ export function You() {
     </Page>
   );
 }
+
+/** Do not disturb. A website cannot silence the phone, so it says how to do that too. */
+const Quiet = ({ p, pref, on }) => (
+  <div className="flex flex-col gap-3">
+    <Choice label="Do not disturb" options={[["off", "Off"], ["on", "On"], ["hours", "Set hours"]]} value={p.quiet} onPick={(quiet) => pref({ quiet })} />
+    {p.quiet === "hours" && (
+      <div className="flex gap-3">
+        {[["quietFrom", "From"], ["quietTo", "Until"]].map(([key, label]) => (
+          <label key={key} className="flex flex-1 flex-col gap-1.5 font-bold">
+            {label}
+            <input type="time" className="field font-normal" value={p[key]} onChange={(e) => e.target.value && pref({ [key]: e.target.value })} />
+          </label>
+        ))}
+      </div>
+    )}
+    <p role="status" className="small">{p.quiet === "off" ? "Turn it on for only your lessons: no app sounds, movement, streak or videos in Today." : on ? "It is on now. Today shows only your lessons, with no app sounds or movement." : "It is off now and starts by itself at the time you set."}</p>
+    <details>
+      <summary className="min-h-11 cursor-pointer content-center text-[0.9375rem] font-bold">Silence other apps too</summary>
+      <p className="soft">Selftrick never sends notifications, and it cannot silence other apps. Your phone can:</p>
+      <ul className="soft mt-2 flex list-disc flex-col gap-1.5 pl-5">
+        <li>iPhone: swipe down from the top right corner, tap Focus, then Do Not Disturb.</li>
+        <li>Android: swipe down from the top with two fingers, then tap Do Not Disturb. Some phones call it Modes.</li>
+      </ul>
+    </details>
+  </div>
+);
 
 export function Look() {
   const { s, pref } = useStore();

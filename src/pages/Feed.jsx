@@ -25,14 +25,14 @@ const looks = {
 };
 
 export default function Feed() {
-  const { s, set, today } = useStore();
+  const { s, set, today, quiet } = useStore();
   const go = useNavigate();
   const box = useRef(null);
   const [say, setSay] = useState("");
   const [open, setOpen] = useState(null); // which small window is open: "spend" or "log"
   const videos = useVideos();
   const all = useClips();
-  const clips = s.prefs.clips && s.clips?.date === today ? s.clips.ids.map((id) => all?.find((v) => v.id === id)).filter(Boolean) : [];
+  const clips = s.prefs.clips && !quiet && s.clips?.date === today ? s.clips.ids.map((id) => all?.find((v) => v.id === id)).filter(Boolean) : [];
   const [watch, setWatch] = useState(null);
   const [note, setNote] = useState(null); // the lesson whose note is open
   const items = visible(s);
@@ -67,7 +67,13 @@ export default function Feed() {
     <main aria-label="Your lessons for today" className="hot relative h-dvh overflow-hidden">
       <h1 className="sr-only">Today</h1>
       <div className="absolute inset-x-4 top-4 z-2 flex items-center gap-3 lg:right-10 lg:left-68">
-        {s.prefs.streak && row > 0 && (
+        {quiet && (
+          <Link to="/you" aria-label="Do not disturb is on. Change it" className="glass inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 font-bold">
+            <Icon name="quiet" size={18} />
+            Quiet
+          </Link>
+        )}
+        {s.prefs.streak && !quiet && row > 0 && (
           <Link to="/progress" aria-label={`${row} day streak`} className="glass inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 font-bold">
             <Flame />
             {row}
@@ -102,7 +108,7 @@ export default function Feed() {
 }
 
 function Item({ item, onDone, onLater, onOpen, video, onWatch, onNote }) {
-  const { s, set } = useStore();
+  const { s, set, calm } = useStore();
   const go = useNavigate();
   const ref = useRef(null);
   const live = useInView(ref);
@@ -130,7 +136,7 @@ function Item({ item, onDone, onLater, onOpen, video, onWatch, onNote }) {
   );
   return (
     <section ref={ref} aria-label={lesson.title} className="relative flex flex-col overflow-hidden px-6 pb-28 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14 lg:pr-10 lg:pl-68 lg:pt-24 lg:pb-12" style={{ background: bg, "--bg": bg }}>
-      <div aria-hidden="true" className="absolute inset-0" style={{ background: s.prefs.calm ? "none" : `radial-gradient(circle at 20% 22%, ${lamp}, transparent 58%)` }} />
+      <div aria-hidden="true" className="absolute inset-0" style={{ background: calm ? "none" : `radial-gradient(circle at 20% 22%, ${lamp}, transparent 58%)` }} />
       <div aria-hidden="true" className="dots absolute inset-0 [mask-image:linear-gradient(200deg,#000,transparent_55%)]" />
       <div className="relative mt-20 mb-5 min-h-60 flex-1 max-[700px]:[@media(max-height:760px)]:min-h-56 lg:m-0 lg:min-h-0" style={lesson.notes ? { marginTop: 0 } : undefined}>
         {isFilm ? (

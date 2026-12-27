@@ -11,7 +11,7 @@ const MAX_WISHES = 3;
 export const defaults = {
   v: 1,
   started: false,
-  prefs: { night: null, calm: false, letters: "standard", size: 1, sound: true, tone: "gentle", perDay: 6, streak: true, clips: true, adhd: false },
+  prefs: { night: null, calm: false, letters: "standard", size: 1, sound: true, tone: "gentle", perDay: 6, streak: true, clips: true, adhd: false, quiet: "off", quietFrom: "21:00", quietTo: "07:00" },
   problem: null,
   plan: null, // { block, when, since }
   picks: [],
@@ -36,6 +36,13 @@ export const defaults = {
   spend: [],
   focus: null,
 };
+
+/** Is Do not disturb on at this time? The hours may cross midnight. */
+export function isQuiet({ quiet, quietFrom: from, quietTo: to }, d = new Date()) {
+  if (quiet !== "hours") return quiet === "on";
+  const now = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  return from <= to ? now >= from && now < to : now >= from || now < to;
+}
 
 export const dayKey = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

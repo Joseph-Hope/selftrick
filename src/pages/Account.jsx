@@ -98,9 +98,9 @@ function SignIn() {
 const WhatIsSaved = () => (
   <section className="glass card flex flex-col gap-3">
     <h2>What goes in your account</h2>
-    <p className="soft">Your email, journey and plan, paths, lessons, active days, wishes with their pictures, and spending notes.</p>
+    <p className="soft">Your email, journey and plan, paths, lessons, active days, wishes with their pictures, spending notes, videos watched or reported, and your notes.</p>
     <h2>What stays on this device</h2>
-    <p className="soft">ADHD mode, daily checks about stress or starting, parked thoughts, focus sessions, and your text, colour, movement and sound settings.</p>
+    <p className="soft">ADHD mode, daily checks about stress or starting, parked thoughts, focus sessions, and your text, colour, movement, sound and do not disturb settings.</p>
     <p className="small">Other people using Selftrick can’t see your account. The people who run Selftrick could reach what is stored, so leave out anything you would not want kept. You can delete it all at any time. <Link to="/privacy" className="underline underline-offset-4">More about privacy</Link></p>
   </section>
 );

@@ -23,7 +23,7 @@ export default function Privacy() {
             </section>
             <section>
               <h2>What never goes to your account</h2>
-              <p className="soft">ADHD mode, daily checks, parked thoughts, focus sessions, and your text, colour, movement and sound settings. Some of these could say something about your health.</p>
+              <p className="soft">ADHD mode, daily checks, parked thoughts, focus sessions, and your text, colour, movement, sound and do not disturb settings. Some of these could say something about your health.</p>
             </section>
             <section>
               <h2>Reporting a video</h2>

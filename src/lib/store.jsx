@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { dayKey, defaults, openDay } from "./engine.js";
+import { dayKey, defaults, isQuiet, openDay } from "./engine.js";
 
 // Everything is kept in this browser. Signing in adds a copy in the person's account: see account.jsx.
 const KEY = "selftrick";
@@ -49,7 +49,18 @@ export function StoreProvider({ children }) {
     };
   }, []);
 
-  const { night, calm, letters, size } = state.prefs;
+  // Do not disturb can start and end by itself while the app is open.
+  const [, look] = useState(0);
+  const { quiet: mode } = state.prefs;
+  useEffect(() => {
+    if (mode !== "hours") return;
+    const t = setInterval(() => look((n) => n + 1), 20000);
+    return () => clearInterval(t);
+  }, [mode]);
+  const quiet = isQuiet(state.prefs);
+
+  const { night, letters, size } = state.prefs;
+  const calm = state.prefs.calm || quiet;
   useEffect(() => {
     const system = matchMedia("(prefers-color-scheme: dark)");
     const paint = () => {
@@ -70,6 +81,9 @@ export function StoreProvider({ children }) {
   const value = useMemo(
     () => ({
       s: state,
+      quiet, // Do not disturb is on now
+      calm, // nothing moves by itself
+      sound: state.prefs.sound && !quiet,
       saves,
       today: dayKey(),
       /** Change the state with a function, or with an object of new values. */
@@ -79,7 +93,7 @@ export function StoreProvider({ children }) {
       adopt: (next) => setState(open(auto(next))),
       erase: () => setState(auto(defaults)),
     }),
-    [state, saves],
+    [state, saves, quiet, calm],
   );
   return <Store.Provider value={value}>{children}</Store.Provider>;
 }

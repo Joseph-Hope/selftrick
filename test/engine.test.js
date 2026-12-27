@@ -144,3 +144,12 @@ test("the feed gets the next video of a course, fits the goal, and stays small",
   assert.deepEqual(e.pickClips({ ...s, seen: all.map((x) => x.id) }, all, "2026-12-27"), []);
   for (const t of Object.values(byGoal).flat()) assert.ok(t in topics, t);
 });
+
+test("do not disturb follows the hours, also past midnight", () => {
+  const at = (h, m = 0) => new Date(2026, 11, 27, h, m);
+  const on = (from, to, d) => e.isQuiet({ quiet: "hours", quietFrom: from, quietTo: to }, d);
+  assert.deepEqual([at(20, 59), at(21), at(3), at(6, 59), at(7)].map((d) => on("21:00", "07:00", d)), [false, true, true, true, false]);
+  assert.deepEqual([at(8, 59), at(9), at(17)].map((d) => on("09:00", "17:00", d)), [false, true, false]);
+  assert.equal(e.isQuiet({ quiet: "on" }), true);
+  assert.equal(e.isQuiet(e.defaults.prefs), false);
+});

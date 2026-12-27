@@ -178,7 +178,7 @@ const friendSays = (f) =>
 const tinies = ["Put what you need in front of you.", "Do the first two minutes, then decide if you want to go on.", "Do the smallest part you can see."];
 
 export function Focus() {
-  const { s, set, today } = useStore();
+  const { s, set, today, sound, calm } = useStore();
   const go = useNavigate();
   const head = useRef(null);
   const leaving = useRef(false);
@@ -201,9 +201,9 @@ export function Focus() {
   // Ring once, and only if the time ran out while the page was open.
   const wasOver = useRef(over);
   useEffect(() => {
-    if (over && !wasOver.current && s.prefs.sound) ["C", "E", "G"].forEach((n, i) => setTimeout(() => play(n, 0.18), i * 260));
+    if (over && !wasOver.current && sound) ["C", "E", "G"].forEach((n, i) => setTimeout(() => play(n, 0.18), i * 260));
     wasOver.current = over;
-  }, [over, s.prefs.sound]);
+  }, [over, sound]);
 
   if (!f) return leaving.current ? null : <Navigate to={s.started ? "/today" : "/"} replace />;
   const gentle = s.prefs.tone === "gentle";
@@ -228,7 +228,7 @@ export function Focus() {
   };
   return (
     <main className="dim relative flex min-h-dvh overflow-hidden">
-      <div aria-hidden="true" className="absolute inset-0" style={{ background: s.prefs.calm ? "none" : "radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--brand) 80%, transparent), transparent 42%), radial-gradient(circle at 72% 46%, color-mix(in srgb, var(--hot) 45%, transparent), transparent 38%)" }} />
+      <div aria-hidden="true" className="absolute inset-0" style={{ background: calm ? "none" : "radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--brand) 80%, transparent), transparent 42%), radial-gradient(circle at 72% 46%, color-mix(in srgb, var(--hot) 45%, transparent), transparent 38%)" }} />
       <div className="relative mx-auto flex w-full max-w-[1100px] flex-1 flex-col gap-6 px-6 py-8 sm:px-10 lg:grid lg:grid-cols-2 lg:content-center lg:items-center lg:gap-16">
         <h1 ref={head} tabIndex={-1} className="lg:col-span-2">
           <span className="thin block text-xl lg:text-3xl">{over ? "Time is up" : "We are on it"}</span>

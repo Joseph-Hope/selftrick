@@ -113,12 +113,11 @@ const WHITE = ["C", "D", "E", "F", "G"];
 
 /** A small piano. The key to press next lights up, and the lesson can play itself. */
 export function Piano({ lesson, slow, rail }) {
-  const { s } = useStore();
+  const { sound } = useStore();
   const still = useStill();
   const [hit, setHit] = useState(0);
   const [demo, setDemo] = useState(null);
   const timers = useRef([]);
-  const sound = s.prefs.sound;
   const done = hit >= lesson.notes.length;
   const next = demo ?? (done ? null : lesson.notes[hit]);
   const stop = () => {
