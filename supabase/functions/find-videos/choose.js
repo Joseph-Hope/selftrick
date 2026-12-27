@@ -9,13 +9,13 @@ const MAX = 15 * 60; // for a video inside a lesson
 const LONGEST = 3 * 3600;
 const PLACES = ["KE", "KR"];
 // Titles that promise money or miracles are not worth a person's time to review.
-const HYPE = /guarante|get rich|100x|1000x|\bsignals?\b|forex|passive income|quit your job|make \$|\$\d[\d,]*\s*(a|per)\s*(day|week|month)|instantly|cure/i;
+const HYPE = /guarante|get rich|100x|1000x|\bsignals?\b|forex|passive income|quit your job|make \$|\$\d[\d,]*\s*(a|per)\s*(day|week|month)|instantly|\bcures?\b/i;
 
 // From people who also sell things: skip the adverts.
 const ADVERT = /webinar|\bjoin (me|us|my)\b|sign up|invest with|my fund|cardone capital|tickets?\b|giveaway|free training/i;
 
 // Subjects an admin should look at first, even from a person whose videos go in by themselves.
-const SENSITIVE = /trump|biden|musk|election|politic|\btax(es|ed)?\b|undertaxed|israel|gaza|russia|ukrain|\bwar\b|abortion|religio|\bsex|porn|suicid|crypto|bitcoin|stocks? to buy|\b(lose|losing|lost) (weight|fat|\d+)|fasting|\bdiets?\b|calori|hormon|testosterone|cancer|disease|adhd|autis|depress|anxiety|trauma|addict|drugs?\b|ozempic|alcohol|murder|kill|saving money will|debt/i;
+const SENSITIVE = /trump|biden|musk|election|politic|\btax(es|ed)?\b|undertaxed|israel|gaza|russia|ukrain|\bwar\b|abortion|religio|\bsex|porn|suicid|crypto|bitcoin|stocks? to buy|\b(lose|losing|lost) (weight|fat|\d+)|fasting|\bdiets?\b|calori|hormon|testosterone|cancer|disease|adhd|autis|depress|anxiety|trauma|addict|drugs?\b|ozempic|alcohol|murder|\bkill|saving money will|debt/i;
 
 export function seconds(iso) {
   const [, d = 0, h = 0, m = 0, s = 0] = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(iso ?? "") ?? [];

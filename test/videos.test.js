@@ -92,6 +92,7 @@ test("health, food, law and scenes always wait, and so do sensitive titles from 
     else assert.ok(people[id].name && (people[id].ids ?? people[id].handles).length, id);
     assert.equal(statusFor(people[id], t("How to begin")), waits ? "suggested" : "approved", id);
   }
+  assert.equal(statusFor(people.vinh, t("Three speaking skills to practise")), "approved");
   for (const title of ["Trump and the election", "How to beat anxiety", "Bitcoin now", "SAVING MONEY WILL RUIN YOUR LIFE...", "Lose 10 kg with fasting"]) assert.equal(statusFor(people.doac, t(title)), "suggested", title);
 });
 
