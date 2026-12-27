@@ -1,0 +1,114 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { journeys } from "../src/content/journeys.js";
+import { paths } from "../src/content/paths.js";
+import { ways } from "../src/content/ways.js";
+import * as e from "../src/lib/engine.js";
+
+const D = "2026-12-28"; // a Monday
+const begin = (x = {}) => e.openDay({ ...e.defaults, started: true, ...x }, D);
+const money = { problem: "money", plan: { block: "moment", when: "Morning", since: D } };
+const names = (s) => e.visible(s).map((i) => `${i.id}${i.lesson}`);
+
+test("a day never holds more lessons than the person chose", () => {
+  for (const perDay of [3, 6]) {
+    const s = begin({ prefs: { ...e.defaults.prefs, perDay }, picks: Object.keys(paths).filter((p) => p !== "money"), ...money });
+    assert.equal(s.day.queue.length, perDay);
+  }
+});
+
+test("the journey comes first and gives one step a day", () => {
+  let s = begin(money);
+  assert.equal(s.day.queue[0].id, "money");
+  s = e.finish(s, s.day.queue[0], D);
+  assert.ok(!e.refill(s, D).day.queue.some((i) => i.id === "money"));
+  s = e.openDay(s, e.addDays(D, 1));
+  assert.deepEqual([s.day.queue[0].id, s.day.queue[0].lesson], ["money", 1]);
+});
+
+test("'I can do it' opens the next step, which was hidden before", () => {
+  let s = begin({ picks: ["piano"] });
+  assert.deepEqual(names(s), ["piano0"]);
+  s = e.finish(s, s.day.queue[0], D);
+  assert.deepEqual(names(s), ["piano1"]);
+  assert.equal(e.levelOf(s, "piano"), 1);
+});
+
+test("'Not yet' brings the same step back slower, then leaves it for tomorrow", () => {
+  let s = begin({ picks: ["piano"] });
+  s = e.later(s, s.day.queue[0], D);
+  assert.deepEqual(s.day.queue, [{ id: "piano", lesson: 0, kind: "next", slow: true }]);
+  s = e.later(s, s.day.queue[0], D);
+  assert.equal(s.day.queue.length, 0);
+  s = e.openDay(s, e.addDays(D, 1));
+  assert.equal(names(s)[0], "piano0");
+});
+
+test("a learned lesson returns for a check, with longer gaps each time", () => {
+  let s = begin({ picks: ["piano"] });
+  s = e.finish(s, s.day.queue[0], D);
+  assert.equal(s.learned["piano:0"].due, "2026-12-30");
+  s = e.openDay(s, "2026-12-30");
+  const check = s.day.queue.find((i) => i.kind === "check");
+  s = e.finish(s, check, "2026-12-30");
+  assert.equal(s.learned["piano:0"].due, "2027-01-04");
+  assert.equal(s.checks, 1);
+});
+
+test("a failed check returns the next day and never lowers the level", () => {
+  let s = begin({ picks: ["piano"] });
+  s = e.finish(s, s.day.queue[0], D);
+  s = e.openDay(s, "2026-12-30");
+  s = e.later(s, s.day.queue.find((i) => i.kind === "check"), "2026-12-30");
+  assert.equal(s.learned["piano:0"].due, "2026-12-31");
+  assert.equal(e.levelOf(s, "piano"), 1);
+});
+
+test("changing paths during the day keeps what was already done", () => {
+  let s = begin({ picks: ["piano"] });
+  s = e.finish(s, s.day.queue[0], D);
+  s = e.refill({ ...s, picks: ["piano", "health"] }, D);
+  assert.equal(s.day.did.length, 1);
+  assert.ok(s.day.queue.length + 1 <= 6);
+  assert.ok(s.day.queue.some((i) => i.id === "health"));
+});
+
+test("every path can be finished without getting stuck", () => {
+  let s = begin({ ...money, picks: ["piano", "business", "health", "people"] });
+  let day = D;
+  for (let i = 0; i < 30; i++) {
+    while (e.visible(s).length) s = e.finish(s, e.visible(s)[0], day);
+    assert.equal(s.day.queue.length, 0);
+    day = e.addDays(day, 1);
+    s = e.openDay(s, day);
+  }
+  for (const id of Object.keys(paths)) assert.equal(e.levelOf(s, id), paths[id].lessons.length, id);
+});
+
+test("two rest days a week keep the streak, a third breaks it", () => {
+  assert.equal(e.streak(["2026-12-28", "2026-12-31"], "2026-12-31"), 2);
+  assert.equal(e.streak(["2026-12-28", "2027-01-01"], "2027-01-01"), 1);
+  assert.equal(e.streak(["2026-12-28"], "2026-12-29"), 1, "today is not a missed day");
+  assert.equal(e.streak([], D), 0);
+});
+
+test("days work across a new year and the week starts on Monday", () => {
+  assert.equal(e.addDays("2026-12-31", 1), "2027-01-01");
+  assert.equal(e.week([D], "2026-12-30").days[0].date, D);
+  assert.equal(e.week([D], "2026-12-30").restsLeft, 1);
+});
+
+test("the content is complete", () => {
+  for (const [id, p] of Object.entries(paths))
+    for (const l of p.lessons) {
+      assert.ok(l.title && l.tip && l.can, `${id}: ${l.title}`);
+      assert.ok(l.notes || (l.words?.length === 3 && l.say?.length === 2), `${id}: ${l.title}`);
+    }
+  for (const j of Object.values(journeys)) if (j.path) assert.ok(paths[j.path].journey);
+  for (const w of Object.values(ways)) assert.equal(w.steps.length, 3);
+});
+
+test("every item in the feed can explain itself", () => {
+  const s = begin({ ...money, picks: ["piano"] });
+  for (const i of s.day.queue) assert.ok(!/undefined/.test(e.reason(s, i)));
+});

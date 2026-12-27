@@ -1,0 +1,115 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { Choice, Heading, Page, RowLink, Split } from "../components/ui.jsx";
+import { film, paths } from "../content/paths.js";
+import { levelOf, refill } from "../lib/engine.js";
+import { useStore } from "../lib/store.jsx";
+
+const onOff = [[true, "On"], [false, "Off"]];
+
+function download(state) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+  Object.assign(document.createElement("a"), { href: url, download: "selftrick-my-data.json" }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function You() {
+  const { s, set, pref, today, erase, saves } = useStore();
+  const go = useNavigate();
+  const [sure, setSure] = useState(false);
+  return (
+    <Page title="You">
+      <Heading>You</Heading>
+      {!saves && <p role="alert" className="glass card font-semibold">This browser is not saving your changes. It may be full, or in private mode. Download your data to keep it.</p>}
+      <Split>
+        <div className="flex flex-col gap-5">
+          <Choice label="Lessons in my feed each day" options={[[3, "3"], [6, "6"]]} value={s.prefs.perDay} onPick={(perDay) => set((x) => refill({ ...x, prefs: { ...x.prefs, perDay } }, today))} />
+          <Choice label="Daily streak" options={onOff} value={s.prefs.streak} onPick={(streak) => pref({ streak })} />
+        </div>
+        <div className="rows">
+          <RowLink to="/adhd" title="ADHD mode" text="Body doubling, tiny starts and less on the screen" />
+          <RowLink to="/you/look" title="Look, text and sound" text="Colours, letters, text size and movement" />
+          <RowLink to="/you/feed" title="What my feed knows" text="See and clear the choices it learns from" />
+          <RowLink onClick={() => download(s)} title="Download everything" text="One file with your paths, wishes, notes and history" />
+          <RowLink onClick={() => setSure(true)} title="Delete everything" text="Removes all of it from this browser" />
+          {sure && (
+            <div role="alert" className="flex flex-col gap-3 py-4">
+              <p className="font-semibold">Delete all your progress, notes and wishes? This cannot be undone.</p>
+              <div className="flex flex-wrap gap-2.5">
+                <button type="button" className="btn" onClick={() => { erase(); go("/", { replace: true }); }}>Delete everything</button>
+                <button type="button" className="btn line" onClick={() => setSure(false)}>Keep it</button>
+              </div>
+            </div>
+          )}
+        </div>
+      </Split>
+      <p className="small max-w-2xl">Selftrick is not an emergency service. If you may be in danger, contact your local emergency number or someone you trust.</p>
+    </Page>
+  );
+}
+
+export function Look() {
+  const { s, pref } = useStore();
+  const p = s.prefs;
+  const gentle = p.tone === "gentle";
+  const night = p.night ?? document.documentElement.dataset.theme === "night";
+  return (
+    <Page title="Make it yours">
+      <Heading>Make it yours</Heading>
+      <Split>
+        <div className="flex flex-col gap-5">
+          <Choice label="Colours" options={[[false, "Day"], [true, "Night"]]} value={night} onPick={(v) => pref({ night: v })} />
+          <Choice label="Movement" options={[[false, "Full"], [true, "Calm"]]} value={p.calm} onPick={(calm) => pref({ calm })} />
+          <Choice label="Letters" options={[["standard", "Standard"], ["easy", "Easy reading"]]} value={p.letters} onPick={(letters) => pref({ letters })} />
+          <Choice label="Text size" options={[[1, "Regular"], [1.15, "Large"], [1.3, "Larger"]]} value={p.size} onPick={(size) => pref({ size })} />
+        </div>
+        <div className="flex flex-col gap-5">
+          <Choice label="Sound" options={onOff} value={p.sound} onPick={(sound) => pref({ sound })} />
+          <Choice label="How Selftrick talks to me" options={[["gentle", "Gently"], ["direct", "Straight to the point"]]} value={p.tone} onPick={(tone) => pref({ tone })} />
+          <p aria-live="polite" className="soft">{gentle ? "Here is one small lesson. It is fine to leave it for another day." : "Next lesson: one minute. Do it or skip it."}</p>
+          <Link to={s.started ? "/today" : "/"} className="btn">{s.started ? "Back to my feed" : "Back"}</Link>
+        </div>
+      </Split>
+    </Page>
+  );
+}
+
+export function FeedKnows() {
+  const { s, set, today } = useStore();
+  const known = Object.keys(paths).filter((id) => levelOf(s, id) > 0 || s.picks.includes(id));
+  const clear = (id) =>
+    set((x) => {
+      const levels = { ...x.levels };
+      delete levels[id];
+      const learned = Object.fromEntries(Object.entries(x.learned).filter(([k]) => k.split(":")[0] !== id));
+      return refill({ ...x, levels, learned, wins: x.wins.filter((w) => w.id !== id), day: x.day && { ...x.day, did: x.day.did.filter((k) => k.split(":")[0] !== id) } }, today);
+    });
+  return (
+    <Page title="What my feed knows">
+      <Heading sub="Your feed uses only the paths you chose and the steps you finished. It does not measure how long you watch.">What my feed knows</Heading>
+      <ul className="rows max-w-3xl">
+        {known.map((id) => (
+          <li key={id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
+            <span>
+              <strong className="block text-[1.0625rem]">{paths[id].name}</strong>
+              <span className="small">{levelOf(s, id)} of {paths[id].lessons.length} steps done</span>
+            </span>
+            {levelOf(s, id) > 0 && <button type="button" className="chip" aria-label={`Start ${paths[id].name} again`} onClick={() => clear(id)}>Start again</button>}
+          </li>
+        ))}
+      </ul>
+      {s.saved.length > 0 && (
+        <section className="max-w-3xl">
+          <h2>Saved lessons</h2>
+          <ul className="rows mt-2">
+            {s.saved.map((k) => {
+              const [id, n] = k.split(":");
+              return <li key={k} className="py-2.5">{id === "film" ? film.title : `${paths[id].name}: ${paths[id].lessons[n].title}`}</li>;
+            })}
+          </ul>
+        </section>
+      )}
+      <Link to="/areas" className="btn line sm:w-fit">Change my paths</Link>
+    </Page>
+  );
+}

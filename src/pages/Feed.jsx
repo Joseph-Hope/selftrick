@@ -1,0 +1,195 @@
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { Motion, Piano, Rail, useInView } from "../components/Lesson.jsx";
+import Spend from "../components/Spend.jsx";
+import { Curve, Flame, Icon, Routes } from "../components/ui.jsx";
+import { film, paths } from "../content/paths.js";
+import { finish, itemKey, later, levelOf, reason, streak, visible } from "../lib/engine.js";
+import { useStore } from "../lib/store.jsx";
+
+const looks = {
+  piano: ["#c8240d", "rgb(255 122 31 / .9)", "#1a0e33", "rgb(124 58 237 / .75)"],
+  invest: ["#120907", "rgb(200 36 13 / .85)", "#08060d", "rgb(124 58 237 / .6)"],
+  money: ["#a81b0a", "rgb(255 122 31 / .3)", "#2a1259", "rgb(168 85 247 / .6)"],
+  business: ["#8f1408", "rgb(255 122 31 / .5)", "#3a1a78", "rgb(168 85 247 / .45)"],
+  health: ["#120907", "rgb(255 122 31 / .45)", "#120a24", "rgb(168 85 247 / .5)"],
+  people: ["#a81b0a", "rgb(255 122 31 / .55)", "#24123f", "rgb(124 58 237 / .7)"],
+  film: ["#120907", "transparent", "#08060d", "transparent"],
+};
+
+export default function Feed() {
+  const { s, set, today } = useStore();
+  const go = useNavigate();
+  const box = useRef(null);
+  const [say, setSay] = useState("");
+  const [spend, setSpend] = useState(false);
+  const items = visible(s);
+  const did = s.day.did.length;
+  const total = did + s.day.queue.length;
+  const row = streak(s.active, today);
+  useEffect(() => {
+    document.title = "Today | Selftrick";
+    box.current.focus({ preventScroll: true });
+  }, []);
+
+  const done = (item) => {
+    set((x) => finish(x, item, today));
+    go("/won");
+  };
+  const notYet = (item) => {
+    set((x) => later(x, item, today));
+    setSay(item.slow ? "Fine. It waits for tomorrow." : "Fine. It comes back later today, slower.");
+  };
+  useEffect(() => {
+    if (!say) return;
+    const t = setTimeout(() => setSay(""), 5000);
+    return () => clearTimeout(t);
+  }, [say]);
+
+  return (
+    <main aria-label="Your lessons for today" className="hot relative h-dvh overflow-hidden">
+      <h1 className="sr-only">Today</h1>
+      <div className="absolute inset-x-4 top-4 z-2 flex items-center gap-3 lg:right-10 lg:left-68">
+        {s.prefs.streak && row > 0 && (
+          <Link to="/progress" aria-label={`${row} day streak`} className="glass inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 font-bold">
+            <Flame />
+            {row}
+          </Link>
+        )}
+        <div role="img" aria-label={`${did} of ${total} done today`} className="flex flex-1 gap-1 rounded-full bg-black/45 px-2.5 py-2">
+          {Array.from({ length: Math.max(1, total) }, (_, i) => (
+            <span key={i} className="h-1.5 flex-1 rounded-full" style={{ background: i < did ? "var(--hot)" : "rgb(255 255 255 / .45)" }} />
+          ))}
+        </div>
+        <Link to="/paths" className="glass inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 font-bold">
+          <Icon name="paths" size={20} />
+          Path
+        </Link>
+      </div>
+      <div ref={box} tabIndex={-1} className="feed h-full overflow-y-auto outline-none">
+        {items.map((item) => (
+          <Item key={itemKey(item) + (item.slow ? "s" : "")} item={item} onDone={() => done(item)} onLater={() => notYet(item)} onSpend={() => setSpend(true)} />
+        ))}
+        <End empty={!items.length} did={did} more={s.day.queue.length > 0} />
+      </div>
+      <p role="status" className={say ? "absolute inset-x-6 top-20 z-3 mx-auto w-fit rounded-2xl bg-white px-5 py-3 text-center font-semibold text-[#241009]" : "sr-only"}>
+        {say}
+      </p>
+      {spend && <Spend onClose={() => setSpend(false)} />}
+    </main>
+  );
+}
+
+function Item({ item, onDone, onLater, onSpend }) {
+  const { s, set } = useStore();
+  const go = useNavigate();
+  const ref = useRef(null);
+  const live = useInView(ref);
+  const [why, setWhy] = useState(false);
+  const night = document.documentElement.dataset.theme === "night" ? 2 : 0;
+  const [bg, lamp] = looks[item.id].slice(night, night + 2);
+  const isFilm = item.kind === "film";
+  const path = paths[item.id];
+  const lesson = isFilm ? film : path.lessons[item.lesson];
+  const key = `${item.id}:${item.lesson}`;
+  const saved = s.saved.includes(key);
+  const save = () => set((x) => ({ ...x, saved: saved ? x.saved.filter((k) => k !== key) : [...x.saved, key] }));
+  const where = isFilm
+    ? "Full film, watch any part"
+    : item.kind === "check"
+      ? "Quick check"
+      : `${item.slow ? "Slower, step" : "Step"} ${item.lesson + 1} of ${path.lessons.length}`;
+  const rail = (
+    <>
+      <Rail icon="save" label={saved ? "Saved" : "Save"} aria-pressed={saved} aria-label="Save this lesson" onClick={save} />
+      <Rail icon="why" label="Why?" aria-expanded={why} aria-label="Why am I seeing this?" onClick={() => setWhy(!why)} />
+    </>
+  );
+  return (
+    <section ref={ref} aria-label={lesson.title} className="relative flex flex-col overflow-hidden px-6 pb-28 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14 lg:pr-10 lg:pl-68 lg:pt-24 lg:pb-12" style={{ background: bg, "--bg": bg }}>
+      <div aria-hidden="true" className="absolute inset-0" style={{ background: s.prefs.calm ? "none" : `radial-gradient(circle at 20% 22%, ${lamp}, transparent 58%)` }} />
+      <div aria-hidden="true" className="dots absolute inset-0 [mask-image:linear-gradient(200deg,#000,transparent_55%)]" />
+      <div className="relative mt-20 mb-5 min-h-72 flex-1 max-[700px]:[@media(max-height:760px)]:min-h-56 lg:m-0 lg:min-h-0" style={lesson.notes ? { marginTop: 0 } : undefined}>
+        {isFilm ? (
+          <div className="absolute inset-0 -mx-6 grid place-items-center bg-black lg:mx-0 lg:rounded-3xl">
+            <a href={film.url} target="_blank" rel="noreferrer" className="flex flex-col items-center gap-3 text-center">
+              <span className="round size-16 bg-white text-[#120907]">
+                <Icon name="today" fill size={26} />
+              </span>
+              <span className="font-bold">Watch at {film.owner}</span>
+              <span className="text-sm text-[#e8dcd6]">Opens their site in a new tab</span>
+            </a>
+          </div>
+        ) : lesson.notes ? (
+          <Piano lesson={lesson} slow={item.slow} rail={rail} />
+        ) : (
+          <Motion lesson={lesson} slow={item.slow} live={live} rail={rail} />
+        )}
+      </div>
+      <div className="relative flex flex-col gap-3 lg:justify-center lg:gap-5">
+        {why && <p role="status" className="glass rounded-2xl px-4 py-3.5 text-[0.9375rem]">{reason(s, item)}</p>}
+        <p className="flex flex-wrap gap-x-2.5 text-[0.9375rem]">
+          <strong>{isFilm ? "Documentary" : path.name}</strong>
+          <span className="soft">{where}</span>
+        </p>
+        <h2 className="big text-[2.3rem]! leading-[0.96]! lg:text-[3.4rem]!">{lesson.title}</h2>
+        <p className="leading-normal lg:text-lg">{lesson.tip}</p>
+        {isFilm && (
+          <div className="glass card">
+            <h3 className="font-bold">Then do one thing</h3>
+            <p className="soft">{film.act}</p>
+          </div>
+        )}
+        {!isFilm && !s.prefs.adhd && <div className="max-lg:[@media(max-height:700px)]:hidden"><Curve steps={path.lessons.length} at={levelOf(s, item.id)} label={`${levelOf(s, item.id)} of ${path.lessons.length} steps done in ${path.name}`} /></div>}
+        {lesson.tool === "spend" && (
+          <button type="button" className="btn line" onClick={onSpend}>
+            Open my spending notes
+          </button>
+        )}
+        {s.prefs.adhd && !isFilm && (
+          <button type="button" className="btn line" onClick={() => go("/with", { state: { task: lesson.did || lesson.notes ? lesson.title : lesson.tip.split(/(?<=[.?!]) /)[0].replace(/\.$/, ""), tiny: lesson.tiny } })}>
+            Do it with me
+          </button>
+        )}
+        <div className="flex gap-2.5">
+          <button type="button" className="btn flex-[1.35] px-3!" onClick={onDone}>
+            {isFilm ? "I watched and did it" : lesson.did ? "I did it" : "I can do it"}
+          </button>
+          {isFilm ? (
+            <button type="button" className="btn line flex-1 px-3!" aria-pressed={saved} onClick={save}>
+              {saved ? "Saved" : "Save it"}
+            </button>
+          ) : (
+            <button type="button" className="btn line flex-1 px-3!" onClick={onLater}>
+              Not yet
+            </button>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function End({ empty, did }) {
+  const { s } = useStore();
+  const gentle = s.prefs.tone === "gentle";
+  return (
+    <section aria-label="End of today" className="relative flex flex-col justify-center gap-5 px-6 pt-20 pb-28 lg:pr-16 lg:pl-72">
+      <Routes className="w-72 lg:w-[30rem]" />
+      <h2 className="big text-[3.6rem]! lg:text-[6rem]!">{empty ? (did ? "You did today" : "Nothing for today") : "That is all for today"}</h2>
+      <p className="soft max-w-xl text-[1.0625rem]">
+        {empty
+          ? did
+            ? gentle
+              ? "Your feed is empty on purpose. The next step arrives tomorrow."
+              : "Done. Next step tomorrow."
+            : "Add a path you want to get better at, or come back tomorrow."
+          : "There is no endless scroll here. Pick one and try it for real."}
+      </p>
+      <div className="flex flex-col gap-2.5 sm:flex-row">
+        <Link to="/progress" className="btn">See how far I’ve come</Link>
+        <Link to="/areas" className="btn line">Learn something else</Link>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#c8240d" />
+    <meta name="description" content="Short lessons that move up when you do." />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Selftrick</title>
+    <script>
+      // Set the saved look before the first paint, so the page never flashes.
+      try {
+        const p = JSON.parse(localStorage.getItem("selftrick") || "{}").prefs || {};
+        const d = document.documentElement;
+        const night = p.night ?? matchMedia("(prefers-color-scheme: dark)").matches;
+        d.dataset.theme = night ? "night" : "day";
+        d.dataset.motion = p.calm ? "calm" : "full";
+        d.dataset.letters = p.letters || "standard";
+        d.style.fontSize = (p.size || 1) * 100 + "%";
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Selftrick needs JavaScript to run.</noscript>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

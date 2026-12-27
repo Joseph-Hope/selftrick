@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+/* Colours are set per theme and per surface. "paper" is the reading surface,
+   "hot" is the full-colour one, "dim" is for working together. */
+:root {
+  --hot: #ff7a1f;
+  --warm: #ffd0a3;
+  --brand: #c8240d;
+  --fit: 1.75; /* how wide the big lesson words may be for this typeface */
+  --display: "Archivo Variable", Arial, sans-serif;
+  --text: "Archivo Variable", Arial, sans-serif;
+}
+[data-theme="night"] { --hot: #a970ff; --warm: #d9c2ff; --brand: #6d28d9; color-scheme: dark; }
+[data-letters="easy"] { --text: "Atkinson Hyperlegible Next Variable", Verdana, sans-serif; --display: var(--text); --fit: 1.2; }
+
+.paper {
+  --bg: #fff; --card: #fff1ea; --ink: #241009; --soft: #6b4438; --edge: #a8705b; --line: #efcdbd;
+  --rim: #efcdbd; --sheen: transparent; --shade: transparent;
+  --btn: #c8240d; --btnink: #fff; --ghost: transparent; --mark: #c8240d; --dots: rgb(200 36 13 / 0.3);
+}
+[data-theme="night"] .paper {
+  --bg: #110c1b; --card: rgb(48 22 96 / 0.42); --ink: #f6f2ff; --soft: #bfb1d6; --edge: #7a659f; --line: #372a52;
+  --rim: rgb(255 255 255 / 0.17); --sheen: rgb(255 255 255 / 0.1); --shade: rgb(0 0 0 / 0.6);
+  --btn: #7c3aed; --mark: #bb9dff; --dots: rgb(206 178 255 / 0.4);
+}
+.hot, .dim {
+  --bg: #c8240d; --card: rgb(110 12 4 / 0.62); --ink: #fff; --soft: #fff1ea; --edge: rgb(255 255 255 / 0.65); --line: rgb(255 255 255 / 0.3);
+  --rim: rgb(255 255 255 / 0.17); --sheen: rgb(255 255 255 / 0.12); --shade: rgb(50 6 0 / 0.55);
+  --btn: #fff; --btnink: #c8240d; --ghost: rgb(40 8 4 / 0.34); --mark: #fff; --dots: rgb(255 236 214 / 0.5);
+}
+[data-theme="night"] :is(.hot, .dim) {
+  --bg: #08060d; --card: rgb(48 22 96 / 0.55); --soft: #e4dbf3; --shade: rgb(0 0 0 / 0.6);
+  --btnink: #6d28d9; --ghost: rgb(60 28 120 / 0.36); --dots: rgb(206 178 255 / 0.4);
+}
+.dim { --bg: #120907; }
+[data-motion="calm"] { --blur: 0px; }
+[data-motion="calm"] .hot { --card: #7a1206; --dots: transparent; }
+[data-motion="calm"][data-theme="night"] :is(.hot, .dim) { --card: #24123f; }
+.paper, .hot, .dim { background-color: var(--bg); color: var(--ink); }
+
+@layer base {
+  body { margin: 0; font-family: var(--text); line-height: 1.5; overflow-wrap: break-word; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; }
+  :focus-visible { outline: 3px solid var(--ink, #241009); outline-offset: 3px; }
+  h1:focus { outline: none; }
+  ::placeholder { color: inherit; opacity: 0.8; }
+  h2 { font-size: 1.125rem; line-height: 1.25; font-weight: 700; font-stretch: 104%; }
+}
+
+@layer components {
+  .big { font-family: var(--display); font-weight: 800; font-stretch: 66%; text-transform: uppercase; letter-spacing: -0.006em; word-spacing: 0.06em; line-height: 0.94; text-wrap: balance; }
+  .huge { font-family: var(--display); font-weight: 800; font-stretch: 62%; text-transform: uppercase; letter-spacing: -0.015em; line-height: 0.86; }
+  .thin { font-family: var(--display); font-weight: 350; font-stretch: 118%; text-transform: uppercase; letter-spacing: -0.02em; line-height: 1.05; }
+  .title { font-size: clamp(2.6rem, 1.9rem + 2.6vw, 4.5rem); }
+  .soft { color: var(--soft); text-wrap: pretty; }
+  .small { font-size: 0.875rem; line-height: 1.45; color: var(--soft); }
+  .glass { background: linear-gradient(135deg, var(--sheen), transparent 60%), var(--card); -webkit-backdrop-filter: blur(var(--blur, 18px)); backdrop-filter: blur(var(--blur, 18px)); border: 1px solid var(--rim); box-shadow: 0 16px 36px -14px var(--shade); }
+  .card { padding: 18px; border-radius: 22px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 10px 22px; border-radius: 99px; border: 1.5px solid transparent; background: var(--btn); color: var(--btnink); font-weight: 700; line-height: 1.2; text-align: center; transition: transform 0.15s; }
+  .btn:active { transform: scale(0.98); }
+  .btn.line { border-color: var(--edge); background: var(--ghost); color: var(--ink); }
+  .link { min-height: 44px; font-weight: 700; color: var(--mark); text-decoration: underline; text-underline-offset: 4px; }
+  .sticker { display: inline-block; width: fit-content; transform: rotate(-4deg); padding: 6px 12px 7px; border-radius: 6px; background: var(--btn); color: var(--btnink); font-weight: 700; line-height: 1.1; }
+  .chip { min-height: 46px; padding: 8px 16px; border-radius: 99px; border: 1.5px solid var(--edge); color: var(--ink); font-weight: 600; font-size: 0.9375rem; line-height: 1.25; text-align: left; }
+  .chip[aria-pressed="true"] { background: var(--btn); border-color: var(--btn); color: var(--btnink); }
+  .field { width: 100%; min-height: 54px; padding: 0 16px; border: 1.5px solid var(--edge); border-radius: 10px; background: transparent; color: var(--ink); }
+  .rows > * { border-top: 1px solid var(--line); }
+  .dots { background: radial-gradient(circle, var(--dots) 1.2px, transparent 1.7px) 0 0 / 9px 9px; }
+  .round { display: grid; place-items: center; flex: none; border-radius: 50%; }
+}
+
+/* The five buttons: a bar along the bottom on phones, a column on the left on computers. */
+.nav { color: #fff; background: rgb(24 9 6 / 0.98); border: 1px solid rgb(255 255 255 / 0.17); }
+[data-theme="night"] .nav { background: rgb(26 13 52 / 0.98); }
+.nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; border-radius: 99px; font-size: 13px; font-weight: 600; }
+.nav a:focus-visible { outline-color: #fff; outline-offset: -3px; }
+.nav a[aria-current="page"] { background: #fff; color: var(--brand); }
+.nav a[aria-current="page"]:focus-visible { outline-color: var(--brand); }
+
+.feed { scroll-snap-type: y mandatory; scrollbar-width: none; }
+@media (max-height: 760px) { .feed { scroll-snap-type: y proximity; } }
+[data-size="large"] .feed { scroll-snap-type: y proximity; }
+.feed > section { scroll-snap-align: start; scroll-snap-stop: always; min-height: 100%; }
+
+@keyframes rise { from { transform: translateY(36px); opacity: 0; } }
+@keyframes press { 0%, 55%, 100% { transform: none; } 70%, 82% { transform: translateY(7px); } }
+@keyframes pulse { from { transform: scale(0.86); } to { transform: scale(1.1); } }
+@keyframes draw { from { stroke-dasharray: 0 100; } }
+.rise { animation: rise 0.6s cubic-bezier(0.16, 0.9, 0.3, 1) backwards; }
+.press { animation: press 1.8s ease-in-out infinite; }
+.pulse { animation: pulse 3.6s ease-in-out infinite alternate; }
+.draw { animation: draw 1s 0.2s cubic-bezier(0.3, 0.7, 0.2, 1) backwards; }
+[data-motion="calm"] :is(.rise, .press, .pulse, .draw) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rise, .press, .pulse, .draw { animation: none; }
+  .btn { transition: none; }
+}
+
+dialog { margin: auto; width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); border-radius: 26px; }
+dialog::backdrop { background: rgb(10 4 2 / 0.7); }
