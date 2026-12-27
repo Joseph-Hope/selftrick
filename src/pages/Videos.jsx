@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Navigate } from "react-router";
+import { Link, Navigate } from "react-router";
 import { Heading, Page } from "../components/ui.jsx";
 import Watch from "../components/Watch.jsx";
 import { paths } from "../content/paths.js";
@@ -8,7 +8,7 @@ import { decide, length, waiting } from "../lib/videos.js";
 
 /** Where an admin chooses which outside videos people see. */
 export default function Videos() {
-  const { ready, admin } = useAccount();
+  const { ready, admin, user } = useAccount();
   const [rows, setRows] = useState(null);
   const [watch, setWatch] = useState(null);
   const [note, setNote] = useState("");
@@ -16,6 +16,13 @@ export default function Videos() {
   useEffect(() => {
     if (admin) load();
   }, [admin, load]);
+  if (ready && !user)
+    return (
+      <Page title="Choose videos">
+        <Heading sub="You are not signed in on this browser. Sign in with the email you use for Selftrick, then open this page again.">Choose videos</Heading>
+        <Link to="/account" className="btn sm:w-fit sm:px-12">Sign in</Link>
+      </Page>
+    );
   if (ready && admin === false) return <Navigate to="/you" replace />;
 
   const choose = async (v, status, said) => {
