@@ -83,7 +83,7 @@ export function Look() {
 }
 
 export function FeedKnows() {
-  const { s, set, today } = useStore();
+  const { s, set, pref, today } = useStore();
   const known = Object.keys(paths).filter((id) => levelOf(s, id) > 0 || s.picks.includes(id));
   const clear = (id) =>
     set((x) => {
@@ -94,7 +94,8 @@ export function FeedKnows() {
     });
   return (
     <Page title="What my feed knows">
-      <Heading sub="Your feed uses only the paths you chose and the steps you finished. It does not measure how long you watch.">What my feed knows</Heading>
+      <Heading sub="Your feed uses only the paths you chose, the steps you finished and the videos you marked as watched. It does not measure how long you watch.">What my feed knows</Heading>
+      <div className="max-w-3xl"><Choice label="Short videos in my feed" options={onOff} value={s.prefs.clips} onPick={(clips) => pref({ clips })} /></div>
       <ul className="rows max-w-3xl">
         {known.map((id) => (
           <li key={id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">

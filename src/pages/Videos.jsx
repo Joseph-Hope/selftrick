@@ -118,7 +118,7 @@ export default function Videos() {
                   <li key={id} className="flex items-center gap-4 py-3">
                     <span className="min-w-0 flex-1">
                       <span className="block font-bold">{g.name}</span>
-                      <span className="small">Videos: {rows.filter((v) => greatOf(v) === id && v.status === "approved").length}</span>
+                      <Link to={g.to ?? `/learn/${id}`} aria-label={`See the videos from ${g.name}`} className="link small inline-flex items-center">{rows.filter((v) => greatOf(v) === id && v.status === "approved").length} in Courses</Link>
                     </span>
                     <button type="button" className="chip" aria-pressed={Boolean(on[id])} aria-label={g.name} onClick={() => flip(id, g.name)}>{on[id] ? "On" : "Off"}</button>
                   </li>

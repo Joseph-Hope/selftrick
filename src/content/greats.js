@@ -16,6 +16,16 @@ export const topics = {
   "Scenes from films and TV": { ask: "What worked in this scene, and what would you do?" },
   "Everyday life": {},
 };
+/** Which topics go with a journey or a path. */
+export const byGoal = {
+  money: ["Money", "Business"],
+  invest: ["Money", "Business"],
+  business: ["Business", "Marketing", "Law and law firms", "Scenes from films and TV"],
+  start: ["Everyday life", "Character", "AI and technology"],
+  stress: ["Everyday life", "Character"],
+  health: ["Fitness", "Food and meals"],
+  people: ["Public speaking", "Character"],
+};
 export const greats = {
   hormozi: { name: "Alex Hormozi", topic: "Business", line: "Offers, prices and getting customers" },
   sanchez: { name: "Codie Sanchez", topic: "Business", line: "Small, ordinary businesses" },

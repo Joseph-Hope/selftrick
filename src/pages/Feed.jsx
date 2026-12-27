@@ -6,9 +6,10 @@ import { NoteBox } from "../components/Note.jsx";
 import Spend from "../components/Spend.jsx";
 import Watch from "../components/Watch.jsx";
 import { Curve, Flame, Icon, Routes } from "../components/ui.jsx";
+import { greatOf, greats, topics } from "../content/greats.js";
 import { film, paths } from "../content/paths.js";
-import { finish, itemKey, later, levelOf, reason, streak, stretch, visible } from "../lib/engine.js";
-import { length, useVideos } from "../lib/videos.js";
+import { finish, itemKey, later, levelOf, pickClips, reason, streak, stretch, topicsFor, visible } from "../lib/engine.js";
+import { length, useClips, useVideos } from "../lib/videos.js";
 import { useStore } from "../lib/store.jsx";
 
 const looks = {
@@ -30,6 +31,8 @@ export default function Feed() {
   const [say, setSay] = useState("");
   const [open, setOpen] = useState(null); // which small window is open: "spend" or "log"
   const videos = useVideos();
+  const all = useClips();
+  const clips = s.prefs.clips && s.clips?.date === today ? s.clips.ids.map((id) => all?.find((v) => v.id === id)).filter(Boolean) : [];
   const [watch, setWatch] = useState(null);
   const [note, setNote] = useState(null); // the lesson whose note is open
   const items = visible(s);
@@ -40,6 +43,11 @@ export default function Feed() {
     document.title = "Today | Selftrick";
     box.current.focus({ preventScroll: true });
   }, []);
+
+  // Today's videos are chosen once, so they stay the same all day.
+  useEffect(() => {
+    if (all?.length && s.prefs.clips && s.clips?.date !== today) set((x) => ({ ...x, clips: { date: today, ids: pickClips(x, all, today) } }));
+  }, [all, s.prefs.clips, s.clips, set, today]);
 
   const done = (item) => {
     set((x) => finish(x, item, today));
@@ -79,14 +87,15 @@ export default function Feed() {
         {items.map((item) => (
           <Item key={itemKey(item) + (item.slow ? "s" : "")} item={item} onDone={() => done(item)} onLater={() => notYet(item)} onOpen={setOpen} video={videos.get(`${item.id}:${item.lesson}`)} onWatch={setWatch} onNote={setNote} />
         ))}
-        <End empty={!items.length} did={did} more={s.day.queue.length > 0} />
+        {clips.map((v) => <Clip key={v.id} video={v} onWatch={() => setWatch(v)} />)}
+        <End empty={!items.length} did={did} />
       </div>
       <p role="status" className={say ? "absolute inset-x-6 top-20 z-3 mx-auto w-fit rounded-2xl bg-white px-5 py-3 text-center font-semibold text-[#241009]" : "sr-only"}>
         {say}
       </p>
       {open === "spend" && <Spend onClose={() => setOpen(null)} />}
       {note && <NoteBox {...note} onClose={() => setNote(null)} />}
-      {watch && !s.hidden.includes(watch.id) && <Watch note video={watch} onClose={() => setWatch(null)} />}
+      {watch && !s.hidden.includes(watch.id) && <Watch note={askOf(watch)} video={watch} onClose={() => setWatch(null)} onDone={greatOf(watch) && (() => set((x) => (x.seen.includes(watch.id) ? x : { ...x, seen: [...x.seen, watch.id] })))} />}
       {open === "log" && <Check about={s.problem} onClose={() => setOpen(null)} />}
     </main>
   );
@@ -201,6 +210,41 @@ function Item({ item, onDone, onLater, onOpen, video, onWatch, onNote }) {
             </button>
           )}
         </div>
+      </div>
+    </section>
+  );
+}
+
+const askOf = (v) => {
+  const g = greats[greatOf(v)];
+  return g?.ask ?? topics[g?.topic]?.ask ?? true;
+};
+
+/** A short video from a channel. The player, and anything from YouTube, loads only when the person opens it. */
+function Clip({ video, onWatch }) {
+  const { s } = useStore();
+  const id = greatOf(video);
+  const g = greats[id];
+  const seen = s.seen.includes(video.id);
+  const { warn } = topics[g.topic];
+  return (
+    <section aria-label={`Video: ${video.title}`} className="dim relative flex flex-col overflow-hidden px-6 pb-28 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14 lg:pr-10 lg:pl-68 lg:pt-24 lg:pb-12">
+      <div aria-hidden="true" className="dots absolute inset-0 [mask-image:linear-gradient(200deg,#000,transparent_55%)]" />
+      <div className="relative mt-20 mb-5 grid min-h-52 flex-1 lg:m-0">
+        <button type="button" aria-label={`${seen ? "Watch again" : "Watch"}: ${video.title}`} onClick={onWatch} className="glass flex flex-col items-center justify-center gap-4 rounded-[28px] p-6 text-center">
+          <span className="round size-20 bg-white text-[#120907]"><Icon name="today" fill size={32} /></span>
+          <span className="font-bold">{seen ? "Watched. Play it again" : `Play, ${length(video.seconds)}`}</span>
+        </button>
+      </div>
+      <div className="relative flex flex-col gap-3 lg:justify-center lg:gap-5">
+        <p className="flex flex-wrap gap-x-2.5 text-[0.9375rem]">
+          <strong>{g.name}</strong>
+          <span className="soft">{g.topic}</span>
+        </p>
+        <h2 className="text-[1.6rem]! leading-tight! font-bold break-words lg:text-[2.4rem]!">{video.title}</h2>
+        <p className="soft">{topicsFor(s).includes(g.topic) ? "This goes with what you are working on." : "Something different, so you can find new interests."}</p>
+        {warn && <p className="small">{warn}</p>}
+        <Link to={g.to ?? `/learn/${id}`} className="btn line">More from {g.name}</Link>
       </div>
     </section>
   );

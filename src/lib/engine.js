@@ -1,5 +1,6 @@
 // The rules behind the feed. Everything here is a plain function: state in, new state out.
 // No AI and no network. Days are written "YYYY-MM-DD" in the person's own time zone.
+import { byGoal, greatOf, greats, topics } from "../content/greats.js";
 import { film, paths } from "../content/paths.js";
 import { journeys } from "../content/journeys.js";
 
@@ -10,7 +11,7 @@ const MAX_WISHES = 3;
 export const defaults = {
   v: 1,
   started: false,
-  prefs: { night: null, calm: false, letters: "standard", size: 1, sound: true, tone: "gentle", perDay: 6, streak: true, adhd: false },
+  prefs: { night: null, calm: false, letters: "standard", size: 1, sound: true, tone: "gentle", perDay: 6, streak: true, clips: true, adhd: false },
   problem: null,
   plan: null, // { block, when, since }
   picks: [],
@@ -28,6 +29,7 @@ export const defaults = {
   thoughts: [],
   log: [], // daily checks: { id, day, about, n, what }. They stay on the device.
   seen: [], // YouTube ids of the short videos watched
+  clips: null, // the short videos in today's feed: { date, ids }
   hidden: [], // YouTube ids of the videos this person reported
   notes: {}, // "piano:0" or "video:<id>" -> { text, at }. An empty text means it was removed.
   wishes: [],
@@ -90,6 +92,45 @@ export function buildQueue(s, today, slots) {
     queue.length = Math.min(queue.length, slots);
   }
   return queue;
+}
+
+/** The topics that fit what this person works on, the journey first. */
+export const topicsFor = (s) => [...new Set([s.problem, ...feedPaths(s)].flatMap((id) => byGoal[id] ?? []))];
+
+/**
+ * Choose today's short videos: two that fit the person's goal and one from another topic, or only one in ADHD mode.
+ * Each is the next one not watched yet in its course. A course that was started comes before a new one.
+ */
+export function pickClips(s, videos, today) {
+  const next = new Map(); // course -> its next video
+  const started = new Set();
+  for (const v of videos) {
+    const id = greatOf(v);
+    if (!greats[id] || v.seconds >= 240) continue;
+    if (s.seen.includes(v.id)) started.add(id);
+    else if (!next.has(id)) next.set(id, v.id);
+  }
+  const turn = (list, by = 0) => list.map((_, i) => list[(num(today) + by + i) % list.length]);
+  const fit = topicsFor(s);
+  const used = new Set();
+  const take = (among, count) => {
+    const some = [];
+    // One round gives each topic at most one video, so a second round is only for people with few topics.
+    for (let round = 0; round < count; round++)
+      for (const topic of among) {
+        const free = turn([...next.keys()].filter((id) => greats[id].topic === topic && !used.has(id)), round);
+        const id = free.find((x) => started.has(x)) ?? free[0];
+        if (some.length < count && id) {
+          used.add(id);
+          some.push(next.get(id));
+        }
+      }
+    return some;
+  };
+  const rest = turn(Object.keys(topics).filter((t) => !fit.includes(t)));
+  const most = s.prefs.adhd ? 1 : 3;
+  const ids = take(turn(fit), Math.min(2, most));
+  return [...ids, ...take(rest, most - ids.length)];
 }
 
 /** Start a new day if the date has changed. */
