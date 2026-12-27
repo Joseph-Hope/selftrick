@@ -11,7 +11,7 @@ const MAX_WISHES = 3;
 export const defaults = {
   v: 1,
   started: false,
-  prefs: { night: null, calm: false, letters: "standard", size: 1, sound: true, tone: "gentle", perDay: 6, streak: true, clips: true, adhd: false, quiet: "off", quietFrom: "21:00", quietTo: "07:00" },
+  prefs: { night: null, calm: false, letters: "standard", size: 1, sound: true, tone: "gentle", perDay: 6, streak: true, clips: true, autoplay: null, adhd: false, quiet: "off", quietFrom: "21:00", quietTo: "07:00" },
   problem: null,
   plan: null, // { block, when, since }
   picks: [],
@@ -32,6 +32,8 @@ export const defaults = {
   clips: null, // the short videos in today's feed: { date, ids }
   hidden: [], // YouTube ids of the videos this person reported
   notes: {}, // "piano:0" or "video:<id>" -> { text, at }. An empty text means it was removed.
+  cards: {}, // flash cards met so far: id -> { gap, due, at }
+  mine: {}, // the person's own flash cards: id -> { q, a, at }. An empty question means it was removed.
   wishes: [],
   spend: [],
   focus: null,

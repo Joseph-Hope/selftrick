@@ -19,7 +19,7 @@ export default function Privacy() {
           <>
             <section>
               <h2>With an account</h2>
-              <p className="soft">Your email, journey and plan, paths, lessons, active days, wishes with their pictures, spending notes, videos watched or reported, and the notes you write on lessons and videos are saved so they follow you to other devices. They are stored with Supabase, in Ireland. The app shows your progress and notes only to you. The people who run Selftrick see totals, such as how many people finished a course, and numbers below 5 are hidden. They look after the database, so they could reach what is stored there.</p>
+              <p className="soft">Your email, journey and plan, paths, lessons, active days, wishes with their pictures, spending notes, videos watched or reported, the notes you write on lessons and videos, and your flash cards are saved so they follow you to other devices. They are stored with Supabase, in Ireland. The app shows your progress and notes only to you. The people who run Selftrick see totals, such as how many people finished a course, and numbers below 5 are hidden. They look after the database, so they could reach what is stored there.</p>
             </section>
             <section>
               <h2>What never goes to your account</h2>
@@ -35,7 +35,7 @@ export default function Privacy() {
             </section>
             <section>
               <h2>Videos from YouTube</h2>
-              <p className="soft">Selftrick uses YouTube API Services to find videos. Nothing loads from YouTube until you open one. Then YouTube can see that you are watching, under <Out href="https://policies.google.com/privacy">Google’s privacy policy</Out>. By watching, you agree to <Out href="https://www.youtube.com/t/terms">YouTube’s Terms of Service</Out>.</p>
+              <p className="soft">Selftrick uses YouTube API Services to find videos. Nothing loads from YouTube until you play one. After you press play on a video in Today, or switch it on yourself, videos in Today start by themselves without sound. You can switch that off under You, in What my feed knows. When a video plays, YouTube can see that you are watching, under <Out href="https://policies.google.com/privacy">Google’s privacy policy</Out>. By watching, you agree to <Out href="https://www.youtube.com/t/terms">YouTube’s Terms of Service</Out>.</p>
             </section>
           </>
         )}

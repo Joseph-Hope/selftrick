@@ -5,6 +5,7 @@ import Account from "./pages/Account.jsx";
 import { Adhd, Focus, Join, With } from "./pages/Adhd.jsx";
 import { Board, Goal, NewWish, Ways } from "./pages/Board.jsx";
 import Feed from "./pages/Feed.jsx";
+import { Cards, Deck } from "./pages/Cards.jsx";
 import { Course, Courses } from "./pages/Courses.jsx";
 import Notes from "./pages/Notes.jsx";
 import { Buffett, Path, Paths } from "./pages/Paths.jsx";
@@ -18,7 +19,7 @@ import { FeedKnows, Look, You } from "./pages/You.jsx";
 
 const tabs = [
   ["today", "Today", ["today", "won", "with"]],
-  ["paths", "Paths", ["paths", "journey", "buffett", "learn"]],
+  ["paths", "Paths", ["paths", "journey", "buffett", "learn", "cards"]],
   ["board", "Board", ["board"]],
   ["progress", "Progress", ["progress", "notes"]],
   ["you", "You", ["you", "adhd", "account", "privacy", "videos", "totals"]],
@@ -53,6 +54,8 @@ export default function App() {
             <Route path="/paths/:id" element={<Path />} />
             <Route path="/learn" element={<Courses />} />
             <Route path="/learn/:id" element={<Course />} />
+            <Route path="/cards" element={<Cards />} />
+            <Route path="/cards/:id" element={<Deck />} />
             <Route path="/notes" element={<Notes />} />
             <Route path="/buffett" element={<Buffett />} />
             <Route path="/board" element={<Board />} />

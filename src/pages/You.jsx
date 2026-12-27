@@ -122,7 +122,10 @@ export function FeedKnows() {
   return (
     <Page title="What my feed knows">
       <Heading sub="Your feed uses only the paths you chose, the steps you finished and the videos you marked as watched. It does not measure how long you watch.">What my feed knows</Heading>
-      <div className="max-w-3xl"><Choice label="Short videos in my feed" options={onOff} value={s.prefs.clips} onPick={(clips) => pref({ clips })} /></div>
+      <div className="flex max-w-3xl flex-col gap-4"><Choice label="Short videos in my feed" options={onOff} value={s.prefs.clips} onPick={(clips) => pref({ clips })} />
+        {s.prefs.clips && <Choice label="Start them by themselves, without sound" options={onOff} value={Boolean(s.prefs.autoplay)} onPick={(autoplay) => pref({ autoplay })} />}
+        <p className="small">When videos start by themselves, YouTube can see that you are watching, and they use more data. They do not start by themselves in ADHD mode, with calm movement or Do not disturb, or when your device saves data.</p>
+      </div>
       <ul className="rows max-w-3xl">
         {known.map((id) => (
           <li key={id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">

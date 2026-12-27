@@ -10,7 +10,9 @@ import { greatOf, greats, topics } from "../content/greats.js";
 import { film, paths } from "../content/paths.js";
 import { finish, itemKey, later, levelOf, pickClips, reason, streak, stretch, topicsFor, visible } from "../lib/engine.js";
 import { length, useClips, useVideos } from "../lib/videos.js";
+import { dueCount } from "../lib/cards.js";
 import { useStore } from "../lib/store.jsx";
+import { useStill } from "../lib/useStill.js";
 
 const looks = {
   piano: ["#c8240d", "rgb(255 122 31 / .9)", "#1a0e33", "rgb(124 58 237 / .75)"],
@@ -93,7 +95,7 @@ export default function Feed() {
         {items.map((item) => (
           <Item key={itemKey(item) + (item.slow ? "s" : "")} item={item} onDone={() => done(item)} onLater={() => notYet(item)} onOpen={setOpen} video={videos.get(`${item.id}:${item.lesson}`)} onWatch={setWatch} onNote={setNote} />
         ))}
-        {clips.map((v) => <Clip key={v.id} video={v} onWatch={() => setWatch(v)} />)}
+        {clips.map((v) => <Clip key={v.id} video={v} open={Boolean(watch)} onWatch={() => setWatch(v)} />)}
         <End empty={!items.length} did={did} />
       </div>
       <p role="status" className={say ? "absolute inset-x-6 top-20 z-3 mx-auto w-fit rounded-2xl bg-white px-5 py-3 text-center font-semibold text-[#241009]" : "sr-only"}>
@@ -226,38 +228,80 @@ const askOf = (v) => {
   return g?.ask ?? topics[g?.topic]?.ask ?? true;
 };
 
-/** A short video from a channel. The player, and anything from YouTube, loads only when the person opens it. */
-function Clip({ video, onWatch }) {
-  const { s } = useStore();
+/**
+ * A short video from a channel. Nothing loads from YouTube before the person has pressed play once.
+ * After that, videos here start by themselves without sound while they are on screen, unless that is switched off.
+ * YouTube does not allow anything on top of its player, so every button sits below it.
+ */
+function Clip({ video, onWatch, open }) {
+  const { s, set, pref } = useStore();
+  const ref = useRef(null);
+  const live = useInView(ref);
+  const still = useStill();
+  const [pressed, setPressed] = useState(false); // the person asked for sound, so it plays from the beginning
   const id = greatOf(video);
   const g = greats[id];
   const seen = s.seen.includes(video.id);
   const { warn } = topics[g.topic];
+  const byItself = s.prefs.autoplay && !seen && !still && !s.prefs.adhd && !navigator.connection?.saveData;
+  const playing = live && !open && (pressed || byItself);
+  // Swiping away stops the video. Coming back starts it without sound, or not at all.
+  useEffect(() => {
+    if (!live) setPressed(false);
+  }, [live]);
+  const press = () => {
+    setPressed(true);
+    if (s.prefs.autoplay === null) pref({ autoplay: true });
+  };
   return (
-    <section aria-label={`Video: ${video.title}`} className="dim relative flex flex-col overflow-hidden px-6 pb-28 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14 lg:pr-10 lg:pl-68 lg:pt-24 lg:pb-12">
+    <section ref={ref} aria-label={`Video: ${video.title}`} className="dim relative flex flex-col overflow-hidden px-6 pb-28 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14 lg:pr-10 lg:pl-68 lg:pt-24 lg:pb-12">
       <div aria-hidden="true" className="dots absolute inset-0 [mask-image:linear-gradient(200deg,#000,transparent_55%)]" />
-      <div className="relative mt-20 mb-5 grid min-h-52 flex-1 lg:m-0">
-        <button type="button" aria-label={`${seen ? "Watch again" : "Watch"}: ${video.title}`} onClick={onWatch} className="glass flex flex-col items-center justify-center gap-4 rounded-[28px] p-6 text-center">
-          <span className="round size-20 bg-white text-[#120907]"><Icon name="today" fill size={32} /></span>
-          <span className="font-bold">{seen ? "Watched. Play it again" : `Play, ${length(video.seconds)}`}</span>
-        </button>
+      <div className="relative mt-20 mb-4 grid min-h-52 flex-1 lg:m-0">
+        {playing ? (
+          <iframe
+            key={pressed ? "sound" : "quiet"}
+            className="size-full min-h-52 rounded-xl bg-black"
+            src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&playsinline=1&rel=0${pressed ? "" : "&mute=1"}`}
+            title={video.title}
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />
+        ) : (
+          <button type="button" aria-label={`${seen ? "Watch again" : "Watch"}: ${video.title}`} onClick={press} className="glass flex flex-col items-center justify-center gap-4 rounded-[28px] p-6 text-center">
+            <span className="round size-20 bg-white text-[#120907]"><Icon name="today" fill size={32} /></span>
+            <span className="font-bold">{seen ? "Watched. Play it again" : `Play, ${length(video.seconds)}`}</span>
+          </button>
+        )}
       </div>
       <div className="relative flex flex-col gap-3 lg:justify-center lg:gap-5">
-        <p className="flex flex-wrap gap-x-2.5 text-[0.9375rem]">
-          <strong>{g.name}</strong>
-          <span className="soft">{g.topic}</span>
-        </p>
-        <h2 className="text-[1.6rem]! leading-tight! font-bold break-words lg:text-[2.4rem]!">{video.title}</h2>
-        <p className="soft">{topicsFor(s).includes(g.topic) ? "This goes with what you are working on." : "Something different, so you can find new interests."}</p>
-        {warn && <p className="small">{warn}</p>}
-        <Link to={g.to ?? `/learn/${id}`} className="btn line">More from {g.name}</Link>
+        <div className="flex items-center justify-between gap-3">
+          <p className="flex min-w-0 flex-wrap gap-x-2.5 text-[0.9375rem]">
+            <Link to={g.to ?? `/learn/${id}`} className="font-bold underline underline-offset-4">{g.name}</Link>
+            <span className="soft">{g.topic}</span>
+          </p>
+          <button type="button" aria-haspopup="dialog" className="glass -my-1 inline-flex min-h-11 shrink-0 items-center rounded-full px-3.5 text-sm font-bold" onClick={onWatch}>Note or report</button>
+        </div>
+        <h2 className="line-clamp-3 text-[1.35rem]! leading-tight! font-bold break-words lg:text-[2.4rem]!">{video.title}</h2>
+        {s.prefs.autoplay === null ? (
+          <p className="small">
+            After you press play once, videos here start by themselves without sound. You can switch that off in You. Playing means you accept <a className="underline" href="https://www.youtube.com/t/terms" target="_blank" rel="noreferrer">YouTube’s terms</a>, and <a className="underline" href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Google’s privacy policy</a> applies.
+          </p>
+        ) : (
+          <p className="small">{warn ?? (topicsFor(s).includes(g.topic) ? "This goes with what you are working on." : "Something different, so you can find new interests.")}</p>
+        )}
+        <div className="flex gap-2.5">
+          {playing && !pressed && <button type="button" className="btn flex-1 px-3!" onClick={press}>Turn sound on</button>}
+          <button type="button" className={`btn flex-1 px-3! ${playing && pressed ? "" : "line"}`} disabled={seen} onClick={() => { setPressed(false); set((x) => ({ ...x, seen: [...x.seen, video.id] })); }}>{seen ? "Watched" : "I watched it"}</button>
+        </div>
       </div>
     </section>
   );
 }
 
 function End({ empty, did }) {
-  const { s } = useStore();
+  const { s, today } = useStore();
+  const cards = dueCount(s, today);
   const gentle = s.prefs.tone === "gentle";
   return (
     <section aria-label="End of today" className="relative flex flex-col justify-center gap-5 px-6 pt-20 pb-28 lg:pr-16 lg:pl-72">
@@ -272,8 +316,9 @@ function End({ empty, did }) {
             : "Add a path you want to get better at, or come back tomorrow."
           : "There is no endless scroll here. Pick one and try it for real."}
       </p>
-      <div className="flex flex-col gap-2.5 sm:flex-row">
-        <Link to="/progress" className="btn">See how far I’ve come</Link>
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+        {cards > 0 && <Link to="/cards/today" className="btn">Practise my flash cards</Link>}
+        <Link to="/progress" className={`btn ${cards ? "line" : ""}`}>See how far I’ve come</Link>
         <Link to="/areas" className="btn line">Learn something else</Link>
       </div>
     </section>
