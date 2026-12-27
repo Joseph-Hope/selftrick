@@ -55,8 +55,8 @@ export function Paths() {
         <section className="flex flex-col gap-3">
           <h2 className="big text-[1.9rem]!">Learn from the greats</h2>
           <Link to="/learn" className="flex flex-col gap-1 rounded-[18px] bg-(--btn) px-5 py-4 text-(--btnink)">
-            <span className="text-xl font-bold" style={{ fontStretch: "110%" }}>Short courses</span>
-            <span>Business, marketing, AI, money and everyday life</span>
+            <span className="text-xl font-bold" style={{ fontStretch: "110%" }}>Courses</span>
+            <span>Short and long videos on business, speaking, fitness, law and more</span>
           </Link>
           <Link to="/buffett" className="flex flex-col gap-1 rounded-[18px] border-[1.5px] border-(--edge) px-5 py-4">
             <span className="text-xl font-bold" style={{ fontStretch: "110%" }}>Warren Buffett</span>
@@ -149,7 +149,7 @@ export function Buffett() {
           </ol>
           {clips.length > 0 && (
             <section className="mt-8">
-              <h2>Short videos</h2>
+              <h2>Videos</h2>
               <Clips clips={clips} />
             </section>
           )}

@@ -1,17 +1,31 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 import { useStore } from "../lib/store.jsx";
-import { length } from "../lib/videos.js";
-import { Bar } from "./ui.jsx";
+import { isLong, length } from "../lib/videos.js";
+import { Bar, Choice } from "./ui.jsx";
 import Watch from "./Watch.jsx";
 
-/** One person's approved videos as a short course, with progress. It ends, on purpose. */
-export default function Clips({ clips }) {
+/** Short or long videos. The choice is kept in the address, so it follows the person from the list into a course. */
+export function useForm() {
+  const [at, setAt] = useSearchParams();
+  const long = at.get("form") === "long";
+  const pick = (x) => setAt(x ? { form: "long" } : {}, { replace: true });
+  return [long, <Choice key="form" label="How do you want to learn?" options={[[false, "Short, under 4 min"], [true, "Long"]]} value={long} onPick={pick} />];
+}
+
+/** One person's approved videos as a course, with progress. It ends, on purpose. */
+export default function Clips({ clips: all, ask = true }) {
+  const [wanted, choice] = useForm();
+  const both = all.some(isLong) && !all.every(isLong);
+  const long = both ? wanted : all.every(isLong);
+  const clips = all.filter((v) => isLong(v) === long);
   const { s, set } = useStore();
   const [watch, setWatch] = useState(null);
   const at = clips.filter((v) => s.seen.includes(v.id)).length;
   const next = clips.find((v) => !s.seen.includes(v.id));
   return (
     <div className="flex flex-col gap-4">
+      {both && choice}
       <div className="flex flex-col gap-2">
         <p role="status" className="font-bold">{at} of {clips.length} watched</p>
         <Bar at={at} of={clips.length} />
@@ -31,7 +45,7 @@ export default function Clips({ clips }) {
           );
         })}
       </ol>
-      {watch && <Watch note video={watch} onClose={() => setWatch(null)} onDone={() => set((x) => (x.seen.includes(watch.id) ? x : { ...x, seen: [...x.seen, watch.id] }))} />}
+      {watch && <Watch note={ask} video={watch} onClose={() => setWatch(null)} onDone={() => set((x) => (x.seen.includes(watch.id) ? x : { ...x, seen: [...x.seen, watch.id] }))} />}
     </div>
   );
 }

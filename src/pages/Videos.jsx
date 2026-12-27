@@ -71,7 +71,7 @@ export default function Videos() {
     );
   return (
     <Page title="Choose videos">
-      <Heading sub="Found on YouTube each day. Nobody sees a video until you choose “Use it”. Watch it first.">Choose videos</Heading>
+      <Heading sub="Found on YouTube each day. Videos from known people go in by themselves, and you can take any of them out with “No”. Lessons, fitness, food, law, scenes and sensitive titles wait here for you.">Choose videos</Heading>
       <p role="status" className={note ? "font-semibold" : "sr-only"}>{note}</p>
       {!rows && !note && <p className="soft">One moment</p>}
       {rows && !groups.length && <p className="soft">No suggestions yet. New ones arrive once a day.</p>}

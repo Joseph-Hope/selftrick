@@ -1,6 +1,21 @@
-// People whose short videos can be approved. Each person's approved videos are one short course.
+// People and channels to learn from. The approved videos of each one are a course, with short and long videos.
 // To add one, add them here and in supabase/functions/find-videos/people.js.
-export const topics = ["Business", "Marketing", "AI and technology", "Money", "Everyday life"];
+const health = "General information, not medical advice. If you have a health condition, are pregnant or have had problems with eating, ask a doctor first. Stop if something hurts.";
+const law = "General information, not legal advice. Laws differ between countries, so ask a lawyer where you live.";
+export const topics = {
+  Business: {},
+  Marketing: {},
+  "AI and technology": {},
+  Money: {},
+  "Public speaking": {},
+  Character: {},
+  Podcasts: {},
+  Fitness: { warn: health },
+  "Food and meals": { warn: health },
+  "Law and law firms": { warn: law },
+  "Scenes from films and TV": { ask: "What worked in this scene, and what would you do?" },
+  "Everyday life": {},
+};
 export const greats = {
   hormozi: { name: "Alex Hormozi", topic: "Business", line: "Offers, prices and getting customers" },
   sanchez: { name: "Codie Sanchez", topic: "Business", line: "Small, ordinary businesses" },
@@ -17,9 +32,35 @@ export const greats = {
   futurepedia: { name: "Futurepedia", topic: "AI and technology", line: "AI tools, tested" },
   buffett: { name: "Warren Buffett", topic: "Money", line: "Patience, value and owning good businesses", to: "/buffett" },
   centonomy: { name: "Centonomy", topic: "Money", line: "Money lessons from Kenya" },
-  doac: { name: "The Diary Of A CEO", topic: "Everyday life", line: "Steven Bartlett talks with people about work and life" },
+  doac: { name: "The Diary Of A CEO", topic: "Podcasts", line: "Steven Bartlett talks with people about work and life" },
   abdaal: { name: "Ali Abdaal", topic: "Everyday life", line: "Doing more of what matters to you" },
   robbins: { name: "Mel Robbins", topic: "Everyday life", line: "Habits, worry and getting started" },
+  vinh: { name: "Vinh Giang", topic: "Public speaking", line: "Your voice, and how to use it" },
+  charisma: { name: "Charisma on Command", topic: "Public speaking", line: "Confidence, and talking with people" },
+  ted: { name: "TED", topic: "Public speaking", line: "Talks about speaking and listening" },
+  toastmasters: { name: "Toastmasters", topic: "Public speaking", line: "Speeches, step by step" },
+  stoic: { name: "Daily Stoic", topic: "Character", line: "Patience, courage and self-control" },
+  sinek: { name: "Simon Sinek", topic: "Character", line: "Trust, purpose and leading people" },
+  howes: { name: "Lewis Howes", topic: "Podcasts", line: "Talks about growing as a person" },
+  wisdom: { name: "Modern Wisdom", topic: "Podcasts", line: "Chris Williamson on how people think and live" },
+  million: { name: "My First Million", topic: "Podcasts", line: "Business ideas, talked through" },
+  ferriss: { name: "Tim Ferriss", topic: "Podcasts", line: "How people learn and work" },
+  adriene: { name: "Yoga With Adriene", topic: "Fitness", line: "Yoga at home, for beginners too" },
+  blender: { name: "Fitness Blender", topic: "Fitness", line: "Workouts at home" },
+  bodycoach: { name: "The Body Coach", topic: "Fitness", line: "Workouts at home with Joe Wicks" },
+  nippard: { name: "Jeff Nippard", topic: "Fitness", line: "Strength training, explained" },
+  limes: { name: "Pick Up Limes", topic: "Food and meals", line: "Simple meals from plants" },
+  kylie: { name: "Nutrition By Kylie", topic: "Food and meals", line: "Meal ideas from a dietitian" },
+  simple: { name: "Nutrition Made Simple", topic: "Food and meals", line: "What studies say about food" },
+  eagle: { name: "LegalEagle", topic: "Law and law firms", line: "United States law, explained" },
+  omwansa: { name: "Omwansa Law Talks", topic: "Law and law firms", line: "Law in Kenya, including business" },
+  smallfirm: { name: "How To Manage A Small Law Firm", topic: "Law and law firms", line: "Running a law firm" },
+  smbteam: { name: "SMB Team", topic: "Law and law firms", line: "Growing a law firm" },
+  company: { name: "Company and business law", topic: "Law and law firms", line: "From several countries. Check which one each video is about" },
+  firms: { name: "How law firms work", topic: "Law and law firms", line: "Partners, associates, clients and fees. From several countries" },
+  suits: { name: "Suits", topic: "Law and law firms", line: "Scenes about deals and pressure. It is a drama, so real law works differently", ask: "What worked in this scene, and what would you do?" },
+  movieclips: { name: "Movieclips", topic: "Scenes from films and TV", line: "Speeches and turning points" },
+  sharktank: { name: "Shark Tank", topic: "Scenes from films and TV", line: "Real people pitching an idea" },
 };
 /** The person a video row belongs to, or undefined for a lesson video. */
 export const greatOf = (v) => (v.path.startsWith("by-") ? v.path.slice(3) : undefined);

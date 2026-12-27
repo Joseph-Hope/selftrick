@@ -1,9 +1,9 @@
 import { createClient } from "npm:@supabase/supabase-js@2.121.0";
-import { choose, chooseFrom, details, official, playable, wanted, wantedFrom } from "./choose.js";
+import { choose, chooseFrom, details, official, playable, statusFor, wanted, wantedFrom } from "./choose.js";
 import { people } from "./people.js";
 import { topics } from "./topics.js";
 
-const LIMIT = 60; // searches in one run. YouTube's free limit is 100 a day.
+const LIMIT = 80; // searches in one run. YouTube's free limit is 100 a day.
 const answer = (body: unknown, status = 200) => Response.json(body, { status });
 
 // Anyone may call this address. It takes no input, and it does its work at most once in 20 hours.
@@ -21,13 +21,14 @@ Deno.serve(async () => {
   };
   const look = (ids: string[]) => (ids.length ? youtube("videos", { part: "snippet,contentDetails,status,statistics,player", id: ids.join(","), maxResults: "50", maxWidth: "640", maxHeight: "640" }) : []);
 
+  let found = 0;
   try {
     await look(["jNQXAC9IVRw"]); // a cheap call first, so a wrong key does not use up today's run
     const claim = await db.rpc("claim_finder_run");
     if (claim.error) throw claim.error;
     if (!claim.data) return answer({ state: "already ran today" });
 
-    const { data: rows, error } = await db.from("videos").select("id, path, lesson, status, checked_at");
+    const { data: rows, error } = await db.from("videos").select("id, path, lesson, status, seconds, checked_at");
     if (error) throw error;
 
     // Read older details again, and drop videos that were removed or can no longer be shown.
@@ -41,11 +42,10 @@ Deno.serve(async () => {
     }
 
     const known = new Set(rows.map((r) => r.id));
-    let found = 0;
     let left = LIMIT;
-    const keep = async (picks: { id: string }[], path: string, lesson: number) => {
+    const keep = async (picks: { id: string }[], path: string, lesson: number, status = (_: unknown) => "suggested") => {
       if (!picks.length) return;
-      const { error } = await db.from("videos").insert(picks.map((v) => ({ ...details(v), path, lesson })));
+      const { error } = await db.from("videos").insert(picks.map((v) => ({ ...details(v), path, lesson, status: status(v) })));
       if (error) throw error;
       picks.forEach((v) => known.add(v.id));
       found += picks.length;
@@ -56,19 +56,26 @@ Deno.serve(async () => {
       return look(hits.map((h: { id: { videoId: string } }) => h.id.videoId));
     };
 
-    for (const [id, room] of wantedFrom(people, rows)) {
+    const channels = new Map<string, { id: string } | undefined>(); // each channel is looked up once in a run
+    for (const [id, form, room] of wantedFrom(people, rows) as [string, string, number][]) {
       const person: any = people[id as keyof typeof people]; // each entry has its own mix of fields
+      const about = { q: person.search, videoDuration: form === "short" ? "short" : (person.long ?? "long") };
       let more = room;
+      if (person.anyone && left > 0) await keep(chooseFrom(person, form, await search(about), known, more), `by-${id}`, 0);
       const places: Record<string, string>[] = [...(person.ids ?? []).map((id: string) => ({ id })), ...(person.handles ?? []).map((forHandle: string) => ({ forHandle }))];
       for (const place of places) {
         if (more <= 0 || left <= 0) break;
-        const [channel] = await youtube("channels", { part: "snippet,statistics", ...place });
-        if (!official(person, channel)) {
-          console.warn(`Skipped a channel for ${id}: not the one we expect`);
-          continue;
+        const name = place.id ?? place.forHandle;
+        if (!channels.has(name)) {
+          const [channel] = await youtube("channels", { part: "snippet,statistics", ...place });
+          const ok = official(person, channel);
+          if (!ok) console.warn(`Skipped a channel for ${id}: not the one we expect`);
+          channels.set(name, ok ? channel : undefined);
         }
-        const picks = chooseFrom(person, await search({ channelId: channel.id, q: person.search, videoDuration: "short" }), known, more);
-        await keep(picks, `by-${id}`, 0);
+        const channel = channels.get(name);
+        if (!channel) continue;
+        const picks = chooseFrom(person, form, await search({ channelId: channel.id, ...about }), known, more);
+        await keep(picks, `by-${id}`, 0, (v) => statusFor(person, v));
         more -= picks.length;
       }
     }
@@ -81,6 +88,7 @@ Deno.serve(async () => {
     }
     return answer({ state: "done", found });
   } catch (e) {
+    if (String(e).includes("quotaExceeded")) return answer({ state: "limit reached, more tomorrow", found });
     console.error(e);
     return answer({ state: "failed" }, 500); // the reason stays in the function's log
   }

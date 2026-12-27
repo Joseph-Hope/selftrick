@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { paths } from "../src/content/paths.js";
 import { greats, topics as subjects } from "../src/content/greats.js";
-import { choose, chooseFrom, details, official, playable, seconds, wanted, wantedFrom } from "../supabase/functions/find-videos/choose.js";
+import { choose, chooseFrom, details, official, playable, seconds, statusFor, wanted, wantedFrom } from "../supabase/functions/find-videos/choose.js";
 import { people } from "../supabase/functions/find-videos/people.js";
 import { topics } from "../supabase/functions/find-videos/topics.js";
 
@@ -56,7 +56,7 @@ test("a lesson is searched only until it has a video", () => {
 
 test("every person the search knows has a page, and every page has a search", () => {
   assert.deepEqual(Object.keys(people).sort(), Object.keys(greats).sort());
-  for (const g of Object.values(greats)) assert.ok(subjects.includes(g.topic), g.name);
+  for (const g of Object.values(greats)) assert.ok(subjects[g.topic], g.name);
 });
 
 test("only the person's own large channel is used", () => {
@@ -70,15 +70,29 @@ test("only the person's own large channel is used", () => {
 
 test("short videos from one person skip adverts, and Buffett's must be about Buffett", () => {
   const t = (id, title) => video(id, { snippet: { title, channelId: "same" }, contentDetails: { duration: "PT30S" } });
-  assert.deepEqual(chooseFrom(people.cardone, [t("a", "Join me at my webinar"), t("b", "How to follow up"), t("c", "Ask for the sale"), t("d", "Listen")], new Set(["d"]), 5).map((v) => v.id), ["b", "c"]);
-  assert.deepEqual(chooseFrom(people.buffett, [t("a", "Markets today"), t("b", "Warren Buffett on patience")], new Set(), 5).map((v) => v.id), ["b"]);
+  assert.deepEqual(chooseFrom(people.cardone, "short", [t("a", "Join me at my webinar"), t("b", "How to follow up"), t("c", "Ask for the sale"), t("d", "Listen")], new Set(["d"]), 5).map((v) => v.id), ["b", "c"]);
+  assert.deepEqual(chooseFrom(people.buffett, "short", [t("a", "Markets today"), t("b", "Warren Buffett on patience")], new Set(), 5).map((v) => v.id), ["b"]);
 });
 
-test("a person gets new suggestions until there are enough", () => {
-  const rows = (n, status) => Array.from({ length: n }, () => ({ path: "by-a", lesson: 0, status }));
-  assert.deepEqual(wantedFrom({ a: 1 }, [...rows(2, "suggested"), ...rows(3, "approved")]), [["a", 4]]);
-  assert.deepEqual(wantedFrom({ a: 1 }, rows(6, "suggested")), []);
-  assert.deepEqual(wantedFrom({ a: 1 }, rows(20, "approved")), []);
+test("each course gets short and long videos until there are enough, the emptiest first", () => {
+  const rows = (n, status, seconds = 60) => Array.from({ length: n }, () => ({ path: "by-a", lesson: 0, status, seconds }));
+  assert.deepEqual(wantedFrom({ a: 1 }, [...rows(2, "suggested"), ...rows(3, "approved")]), [["a", "long", 3], ["a", "short", 4]]);
+  assert.deepEqual(wantedFrom({ a: 1 }, [...rows(6, "suggested"), ...rows(3, "suggested", 900)]), []);
+  assert.deepEqual(wantedFrom({ a: 1 }, [...rows(11, "approved"), ...rows(4, "approved", 900)]), [["a", "short", 1]]);
+  const long = video("l", { contentDetails: { duration: "PT1H30M" } });
+  assert.deepEqual(chooseFrom({}, "long", [long, video("x", { contentDetails: { duration: "PT50S" } })], new Set(), 5).map((v) => v.id), ["l"]);
+  assert.deepEqual(chooseFrom({}, "short", [long], new Set(), 5), []);
+});
+
+test("health, food, law and scenes always wait, and so do sensitive titles from anyone", () => {
+  const t = (title) => ({ snippet: { title } });
+  for (const [id, g] of Object.entries(greats)) {
+    const waits = ["Fitness", "Food and meals", "Law and law firms", "Scenes from films and TV"].includes(g.topic);
+    if (people[id].anyone) assert.ok(!people[id].auto, id);
+    else assert.ok(people[id].name && (people[id].ids ?? people[id].handles).length, id);
+    assert.equal(statusFor(people[id], t("How to begin")), waits ? "suggested" : "approved", id);
+  }
+  for (const title of ["Trump and the election", "How to beat anxiety", "Bitcoin now", "SAVING MONEY WILL RUIN YOUR LIFE...", "Lose 10 kg with fasting"]) assert.equal(statusFor(people.doac, t(title)), "suggested", title);
 });
 
 test("upright videos are recognised", () => {

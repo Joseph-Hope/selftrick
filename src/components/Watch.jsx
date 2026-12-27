@@ -28,7 +28,8 @@ export default function Watch({ video, onClose, onDone, note }) {
       <p className="small mt-2">
         Selftrick did not make this video. Playing it means you accept <a className="underline" href="https://www.youtube.com/t/terms" target="_blank" rel="noreferrer">YouTube’s terms</a>, and <a className="underline" href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Google’s privacy policy</a> applies.
       </p>
-      {note && <div className="mt-4"><Note id={`video:${video.id}`} /></div>}
+      {video.seconds >= 1200 && note && <p className="small mt-2">You do not have to watch it all at once. Stop when you like and write where you stopped.</p>}
+      {note && <div className="mt-4"><Note id={`video:${video.id}`} label={note === true ? undefined : note} /></div>}
       <button type="button" className="btn mt-4 w-full" onClick={() => { onDone?.(); box.current.close(); }}>{onDone ? "I watched it" : "Done"}</button>
     </dialog>
   );

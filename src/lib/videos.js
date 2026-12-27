@@ -9,7 +9,7 @@ const FIELDS = "id,path,lesson,title,channel,seconds,tall";
 // Approved videos are the same for everyone, so this sends nothing about the person. It asks once per visit.
 let asked;
 const approved = () =>
-  (asked ??= fetch(`${URL}/rest/v1/videos?select=${FIELDS}&status=eq.approved`, { headers: { apikey: KEY } })
+  (asked ??= fetch(`${URL}/rest/v1/videos?select=${FIELDS}&status=eq.approved&order=added_at,id`, { headers: { apikey: KEY } })
     .then((r) => (r.ok ? r.json() : []))
     .catch(() => []));
 
@@ -39,7 +39,9 @@ export function useClips() {
   return useMemo(() => rows && rows.filter(greatOf), [rows]);
 }
 
-export const length = (s) => (s < 60 ? "under a minute" : `${Math.round(s / 60)} min`);
+/** Under 4 minutes is short, as on YouTube. */
+export const isLong = (v) => v.seconds >= 240;
+export const length = (s) => (s < 60 ? "under a minute" : s < 5400 ? `${Math.round(s / 60)} min` : `${Math.round(s / 1800) / 2} hours`);
 
 // For admins. The database refuses these for everyone else.
 export async function waiting() {
