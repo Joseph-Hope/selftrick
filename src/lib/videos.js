@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { greatOf } from "../content/greats.js";
 import { getClient } from "./account.jsx";
+import { useStore } from "./store.jsx";
 
 const URL = import.meta.env.VITE_SUPABASE_URL;
 const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
@@ -13,8 +14,9 @@ const approved = () =>
     .then((r) => (r.ok ? r.json() : []))
     .catch(() => []));
 
-/** Every approved video, or null until they arrive. Everything works without them, so a failed request only means no videos. */
+/** Every video people may see, without the ones this person reported, or null until they arrive. Everything works without them, so a failed request only means no videos. */
 export function useApproved() {
+  const { hidden } = useStore().s;
   const [videos, setVideos] = useState(URL ? null : []);
   useEffect(() => {
     if (!URL) return;
@@ -24,7 +26,7 @@ export function useApproved() {
       here = false;
     };
   }, []);
-  return videos;
+  return useMemo(() => videos && videos.filter((v) => !hidden.includes(v.id)), [videos, hidden]);
 }
 
 /** Approved lesson videos by "path:lesson". */
@@ -53,6 +55,31 @@ export async function waiting() {
 export async function decide(id, status) {
   const db = await getClient();
   const { data, error } = await db.from("videos").update({ status }).eq("id", id).select("id");
+  if (error || !data.length) throw error ?? new Error("not allowed");
+  asked = undefined;
+}
+/** Hides a video for everyone until an admin looks. Only for people who are signed in. */
+export async function report(id, why) {
+  const db = await getClient();
+  const { error } = await db.rpc("report_video", { video_id: id, reason: why });
+  if (error) throw error;
+}
+export async function reportCounts() {
+  const db = await getClient();
+  const { data, error } = await db.rpc("report_counts");
+  if (error) throw error;
+  return data;
+}
+/** The channels as { id: true or false }. */
+export async function channels() {
+  const db = await getClient();
+  const { data, error } = await db.from("channels").select("id, active");
+  if (error) throw error;
+  return Object.fromEntries(data.map((c) => [c.id, c.active]));
+}
+export async function switchChannel(id, active) {
+  const db = await getClient();
+  const { data, error } = await db.from("channels").update({ active }).eq("id", id).select("id");
   if (error || !data.length) throw error ?? new Error("not allowed");
   asked = undefined;
 }

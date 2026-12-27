@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.121.0";
-import { choose, chooseFrom, details, official, playable, statusFor, wanted, wantedFrom } from "./choose.js";
+import { choose, chooseFrom, details, official, playable, wanted, wantedFrom } from "./choose.js";
 import { people } from "./people.js";
 import { topics } from "./topics.js";
 
@@ -31,6 +31,9 @@ Deno.serve(async () => {
     const { data: rows, error } = await db.from("videos").select("id, path, lesson, status, seconds, checked_at");
     if (error) throw error;
 
+    const { data: on, error: unread } = await db.from("channels").select("id").eq("active", true);
+    if (unread) throw unread;
+
     // Read older details again, and drop videos that were removed or can no longer be shown.
     const old = rows.filter((r) => Date.parse(r.checked_at) < Date.now() - 20 * 864e5).map((r) => r.id);
     for (let i = 0; i < old.length; i += 50) {
@@ -43,9 +46,9 @@ Deno.serve(async () => {
 
     const known = new Set(rows.map((r) => r.id));
     let left = LIMIT;
-    const keep = async (picks: { id: string }[], path: string, lesson: number, status = (_: unknown) => "suggested") => {
+    const keep = async (picks: { id: string }[], path: string, lesson: number, status: string) => {
       if (!picks.length) return;
-      const { error } = await db.from("videos").insert(picks.map((v) => ({ ...details(v), path, lesson, status: status(v) })));
+      const { error } = await db.from("videos").insert(picks.map((v) => ({ ...details(v), path, lesson, status })));
       if (error) throw error;
       picks.forEach((v) => known.add(v.id));
       found += picks.length;
@@ -57,11 +60,10 @@ Deno.serve(async () => {
     };
 
     const channels = new Map<string, { id: string } | undefined>(); // each channel is looked up once in a run
-    for (const [id, form, room] of wantedFrom(people, rows) as [string, string, number][]) {
+    for (const [id, form, room] of wantedFrom(on.map((c) => c.id).filter((id) => id in people), rows) as [string, string, number][]) {
       const person: any = people[id as keyof typeof people]; // each entry has its own mix of fields
       const about = { q: person.search, videoDuration: form === "short" ? "short" : (person.long ?? "long") };
       let more = room;
-      if (person.anyone && left > 0) await keep(chooseFrom(person, form, await search(about), known, more), `by-${id}`, 0);
       const places: Record<string, string>[] = [...(person.ids ?? []).map((id: string) => ({ id })), ...(person.handles ?? []).map((forHandle: string) => ({ forHandle }))];
       for (const place of places) {
         if (more <= 0 || left <= 0) break;
@@ -75,7 +77,7 @@ Deno.serve(async () => {
         const channel = channels.get(name);
         if (!channel) continue;
         const picks = chooseFrom(person, form, await search({ channelId: channel.id, ...about }), known, more);
-        await keep(picks, `by-${id}`, 0, (v) => statusFor(person, v));
+        await keep(picks, `by-${id}`, 0, "approved");
         more -= picks.length;
       }
     }
@@ -84,7 +86,7 @@ Deno.serve(async () => {
       if (left <= 0) break;
       const picks = choose(await search({ q: topics[topic as keyof typeof topics] }), known, room);
       const [path, lesson] = topic.split(":");
-      await keep(picks, path, Number(lesson));
+      await keep(picks, path, Number(lesson), "suggested");
     }
     return answer({ state: "done", found });
   } catch (e) {

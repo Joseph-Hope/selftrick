@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import Note from "./Note.jsx";
+import Report from "./Report.jsx";
 import { Icon } from "./ui.jsx";
 
 /** Plays one outside video. Nothing is loaded from YouTube until this opens. */
@@ -31,6 +32,7 @@ export default function Watch({ video, onClose, onDone, note }) {
       {video.seconds >= 1200 && note && <p className="small mt-2">You do not have to watch it all at once. Stop when you like and write where you stopped.</p>}
       {note && <div className="mt-4"><Note id={`video:${video.id}`} label={note === true ? undefined : note} /></div>}
       <button type="button" className="btn mt-4 w-full" onClick={() => { onDone?.(); box.current.close(); }}>{onDone ? "I watched it" : "Done"}</button>
+      {note && <Report video={video} />}
     </dialog>
   );
 }

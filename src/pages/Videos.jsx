@@ -2,25 +2,29 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, Navigate } from "react-router";
 import { Heading, Page } from "../components/ui.jsx";
 import Watch from "../components/Watch.jsx";
-import { greatOf, greats } from "../content/greats.js";
+import { greatOf, greats, topics } from "../content/greats.js";
 import { paths } from "../content/paths.js";
 import { useAccount } from "../lib/account.jsx";
-import { decide, length, waiting } from "../lib/videos.js";
+import { channels, decide, length, reportCounts, switchChannel, waiting } from "../lib/videos.js";
 
-/** Where an admin chooses which outside videos people see. */
+const whys = { unsafe: "wrong or unsafe", upsetting: "upsetting", unfit: "does not fit" };
+
+/** Where an admin switches channels on or off and looks at reported videos. */
 export default function Videos() {
   const { ready, admin, user } = useAccount();
   const [rows, setRows] = useState(null);
+  const [on, setOn] = useState({});
+  const [counts, setCounts] = useState([]);
   const [watch, setWatch] = useState(null);
   const [note, setNote] = useState("");
-  const load = useCallback(() => waiting().then(setRows).catch(() => setNote("The videos could not be loaded. Check your connection and open this page again.")), []);
+  const load = useCallback(() => Promise.all([waiting(), channels(), reportCounts()]).then(([v, c, r]) => { setRows(v); setOn(c); setCounts(r); }).catch(() => setNote("The videos could not be loaded. Check your connection and open this page again.")), []);
   useEffect(() => {
     if (admin) load();
   }, [admin, load]);
   if (ready && !user)
     return (
-      <Page title="Choose videos">
-        <Heading sub="You are not signed in on this browser. Sign in with the email you use for Selftrick, then open this page again.">Choose videos</Heading>
+      <Page title="Channels and videos">
+        <Heading sub="You are not signed in on this browser. Sign in with the email you use for Selftrick, then open this page again.">Channels and videos</Heading>
         <Link to="/account" className="btn sm:w-fit sm:px-12">Sign in</Link>
       </Page>
     );
@@ -38,7 +42,17 @@ export default function Videos() {
     }
     load();
   };
-  const groups = Object.entries(Object.groupBy(rows ?? [], (v) => `${v.path}:${v.lesson}${greatOf(v) ? v.status : ""}`)).filter(([, g]) => greats[greatOf(g[0])] ?? paths[g[0].path]?.lessons[g[0].lesson]);
+  const flip = async (id, name) => {
+    try {
+      await switchChannel(id, !on[id]);
+      setNote(on[id] ? `${name} is off. Nobody sees its videos.` : `${name} is on. New videos arrive with the next daily search.`);
+    } catch {
+      setNote("That was not saved. Try again.");
+    }
+    load();
+  };
+  const reported = (rows ?? []).filter((v) => v.status === "reported");
+  const groups = Object.entries(Object.groupBy((rows ?? []).filter((v) => v.status !== "reported"), (v) => `${v.path}:${v.lesson}${greatOf(v) ? v.status : ""}`)).filter(([, g]) => greats[greatOf(g[0])] ?? paths[g[0].path]?.lessons[g[0].lesson]);
   const open = groups.filter(([, g]) => !g.some((v) => v.status === "approved"));
   const done = groups.filter(([, g]) => g.some((v) => v.status === "approved"));
 
@@ -70,13 +84,59 @@ export default function Videos() {
       </section>
     );
   return (
-    <Page title="Choose videos">
-      <Heading sub="Found on YouTube each day. Videos from known people go in by themselves, and you can take any of them out with “No”. Lessons, fitness, food, law, scenes and sensitive titles wait here for you.">Choose videos</Heading>
+    <Page title="Channels and videos">
+      <Heading sub="You choose channels, not single videos. New videos from a channel that is on go in by themselves each day. Risky titles are left out, and a reported video is hidden until you look.">Channels and videos</Heading>
       <p role="status" className={note ? "font-semibold" : "sr-only"}>{note}</p>
       {!rows && !note && <p className="soft">One moment</p>}
-      {rows && !groups.length && <p className="soft">No suggestions yet. New ones arrive once a day.</p>}
-      {list("Waiting for you", open)}
-      {list("People see these now", done)}
+      {rows && (
+        <section>
+          <h2 className="big text-[1.9rem]!">Reported</h2>
+          {!reported.length && <p className="soft">Nothing is reported.</p>}
+          <ul className="mt-2 flex flex-col gap-4">
+            {reported.map((v) => (
+              <li key={v.id} className="glass card flex flex-col gap-3">
+                <span className="font-bold break-words">{v.title}</span>
+                <span className="small">{v.channel}. {counts.filter((c) => c.video === v.id).map((c) => `${c.n} said ${whys[c.why]}`).join(", ")}</span>
+                <span className="flex flex-wrap gap-2">
+                  <button type="button" className="chip" aria-label={`Watch ${v.title}`} onClick={() => setWatch(v)}>Watch</button>
+                  <button type="button" className="chip" aria-label={`Put back ${v.title}`} onClick={() => choose(v, "approved", "It is back. A new report will not hide it again.")}>Put it back</button>
+                  <button type="button" className="chip" aria-label={`Take out ${v.title}`} onClick={() => choose(v, "rejected", "Taken out. It will not come back.")}>Take it out</button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {rows && (
+        <section>
+          <h2 className="big text-[1.9rem]!">Channels</h2>
+          {Object.keys(topics).map((t) => (
+            <section key={t} className="mt-4">
+              <h3 className="text-lg font-bold">{t}</h3>
+              <ul className="rows">
+                {Object.entries(greats).filter(([, g]) => g.topic === t).map(([id, g]) => (
+                  <li key={id} className="flex items-center gap-4 py-3">
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-bold">{g.name}</span>
+                      <span className="small">Videos: {rows.filter((v) => greatOf(v) === id && v.status === "approved").length}</span>
+                    </span>
+                    <button type="button" className="chip" aria-pressed={Boolean(on[id])} aria-label={g.name} onClick={() => flip(id, g.name)}>{on[id] ? "On" : "Off"}</button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </section>
+      )}
+      {groups.length > 0 && (
+        <details>
+          <summary className="cursor-pointer text-lg font-bold">Look at single videos</summary>
+          <div className="mt-4 flex flex-col gap-8">
+            {list("In the app", done)}
+            {list("Other choices for lessons", open)}
+          </div>
+        </details>
+      )}
       {watch && <Watch video={watch} onClose={() => setWatch(null)} />}
     </Page>
   );

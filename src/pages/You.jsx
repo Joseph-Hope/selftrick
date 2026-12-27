@@ -31,7 +31,7 @@ export function You() {
         </div>
         <div className="rows">
           {accountsOn && <RowLink to="/account" title={user ? "My account" : "Save my progress"} text={user ? `Signed in as ${user.email}` : "Keep it safe and use it on another device"} />}
-          {admin && <RowLink to="/videos" title="Choose videos" text="Only you see this. Approve what people can watch" />}
+          {admin && <RowLink to="/videos" title="Channels and videos" text="Only you see this. Switch channels on or off, and check reports" />}
           {admin && <RowLink to="/totals" title="Totals" text="Only you see this. How many people use each course" />}
           <RowLink to="/notes" title="My notes" text="Everything you wrote on lessons and videos" />
           <RowLink to="/adhd" title="ADHD mode" text="Body doubling, tiny starts and less on the screen" />

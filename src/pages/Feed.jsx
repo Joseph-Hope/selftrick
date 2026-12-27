@@ -86,7 +86,7 @@ export default function Feed() {
       </p>
       {open === "spend" && <Spend onClose={() => setOpen(null)} />}
       {note && <NoteBox {...note} onClose={() => setNote(null)} />}
-      {watch && <Watch note video={watch} onClose={() => setWatch(null)} />}
+      {watch && !s.hidden.includes(watch.id) && <Watch note video={watch} onClose={() => setWatch(null)} />}
       {open === "log" && <Check about={s.problem} onClose={() => setOpen(null)} />}
     </main>
   );

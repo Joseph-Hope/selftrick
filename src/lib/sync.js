@@ -3,7 +3,7 @@
 import { defaults, itemKey, refill } from "./engine.js";
 
 // ADHD mode, reading settings, parked thoughts, daily checks and focus sessions are not on these lists. They never leave the device.
-const KEYS = ["v", "started", "problem", "plan", "picks", "levels", "wins", "learned", "day", "journeyDay", "active", "checks", "filmDone", "saved", "wishes", "spend", "seen", "notes"];
+const KEYS = ["v", "started", "problem", "plan", "picks", "levels", "wins", "learned", "day", "journeyDay", "active", "checks", "filmDone", "saved", "wishes", "spend", "seen", "hidden", "notes"];
 const PREFS = ["tone", "perDay", "streak"];
 const pick = (from, keys) => Object.fromEntries(keys.filter((k) => from[k] !== undefined).map((k) => [k, from[k]]));
 
@@ -40,6 +40,7 @@ export function merge(local, data, today) {
     filmDone: cloud.filmDone || local.filmDone,
     saved: union(cloud.saved, local.saved),
     seen: union(cloud.seen, local.seen),
+    hidden: union(cloud.hidden, local.hidden),
     notes,
     wishes: union(cloud.wishes, local.wishes, (w) => w.id),
     spend: union(cloud.spend, local.spend, (x) => x.id),

@@ -28,6 +28,7 @@ export const defaults = {
   thoughts: [],
   log: [], // daily checks: { id, day, about, n, what }. They stay on the device.
   seen: [], // YouTube ids of the short videos watched
+  hidden: [], // YouTube ids of the videos this person reported
   notes: {}, // "piano:0" or "video:<id>" -> { text, at }. An empty text means it was removed.
   wishes: [],
   spend: [],

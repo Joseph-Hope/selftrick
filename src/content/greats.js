@@ -1,5 +1,5 @@
 // People and channels to learn from. The approved videos of each one are a course, with short and long videos.
-// To add one, add them here and in supabase/functions/find-videos/people.js.
+// To add one, add it here, in supabase/functions/find-videos/people.js and in the channels table.
 const health = "General information, not medical advice. If you have a health condition, are pregnant or have had problems with eating, ask a doctor first. Stop if something hurts.";
 const law = "General information, not legal advice. Laws differ between countries, so ask a lawyer where you live.";
 export const topics = {
@@ -49,15 +49,15 @@ export const greats = {
   blender: { name: "Fitness Blender", topic: "Fitness", line: "Workouts at home" },
   bodycoach: { name: "The Body Coach", topic: "Fitness", line: "Workouts at home with Joe Wicks" },
   nippard: { name: "Jeff Nippard", topic: "Fitness", line: "Strength training, explained" },
+  mayo: { name: "Mayo Clinic", topic: "Fitness", line: "Exercise and healthy eating, from a hospital" },
   limes: { name: "Pick Up Limes", topic: "Food and meals", line: "Simple meals from plants" },
   kylie: { name: "Nutrition By Kylie", topic: "Food and meals", line: "Meal ideas from a dietitian" },
   simple: { name: "Nutrition Made Simple", topic: "Food and meals", line: "What studies say about food" },
   eagle: { name: "LegalEagle", topic: "Law and law firms", line: "United States law, explained" },
+  lawshelf: { name: "LawShelf", topic: "Law and law firms", line: "Company law, business law and contracts. A course from the United States" },
   omwansa: { name: "Omwansa Law Talks", topic: "Law and law firms", line: "Law in Kenya, including business" },
-  smallfirm: { name: "How To Manage A Small Law Firm", topic: "Law and law firms", line: "Running a law firm" },
-  smbteam: { name: "SMB Team", topic: "Law and law firms", line: "Growing a law firm" },
-  company: { name: "Company and business law", topic: "Law and law firms", line: "From several countries. Check which one each video is about" },
-  firms: { name: "How law firms work", topic: "Law and law firms", line: "Partners, associates, clients and fees. From several countries" },
+  smallfirm: { name: "How To Manage A Small Law Firm", topic: "Law and law firms", line: "How a small law firm runs. They also sell coaching" },
+  smbteam: { name: "SMB Team", topic: "Law and law firms", line: "How law firms get clients and grow. They also sell coaching" },
   suits: { name: "Suits", topic: "Law and law firms", line: "Scenes about deals and pressure. It is a drama, so real law works differently", ask: "What worked in this scene, and what would you do?" },
   movieclips: { name: "Movieclips", topic: "Scenes from films and TV", line: "Speeches and turning points" },
   sharktank: { name: "Shark Tank", topic: "Scenes from films and TV", line: "Real people pitching an idea" },

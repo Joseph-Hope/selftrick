@@ -45,7 +45,7 @@ export default function Clips({ clips: all, ask = true }) {
           );
         })}
       </ol>
-      {watch && <Watch note={ask} video={watch} onClose={() => setWatch(null)} onDone={() => set((x) => (x.seen.includes(watch.id) ? x : { ...x, seen: [...x.seen, watch.id] }))} />}
+      {watch && all.includes(watch) && <Watch note={ask} video={watch} onClose={() => setWatch(null)} onDone={() => set((x) => (x.seen.includes(watch.id) ? x : { ...x, seen: [...x.seen, watch.id] }))} />}
     </div>
   );
 }

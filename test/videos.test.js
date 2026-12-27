@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { paths } from "../src/content/paths.js";
 import { greats, topics as subjects } from "../src/content/greats.js";
-import { choose, chooseFrom, details, official, playable, seconds, statusFor, wanted, wantedFrom } from "../supabase/functions/find-videos/choose.js";
+import { choose, chooseFrom, details, official, playable, seconds, wanted, wantedFrom } from "../supabase/functions/find-videos/choose.js";
 import { people } from "../supabase/functions/find-videos/people.js";
 import { topics } from "../supabase/functions/find-videos/topics.js";
 
@@ -76,24 +77,25 @@ test("short videos from one person skip adverts, and Buffett's must be about Buf
 
 test("each course gets short and long videos until there are enough, the emptiest first", () => {
   const rows = (n, status, seconds = 60) => Array.from({ length: n }, () => ({ path: "by-a", lesson: 0, status, seconds }));
-  assert.deepEqual(wantedFrom({ a: 1 }, [...rows(2, "suggested"), ...rows(3, "approved")]), [["a", "long", 3], ["a", "short", 4]]);
-  assert.deepEqual(wantedFrom({ a: 1 }, [...rows(6, "suggested"), ...rows(3, "suggested", 900)]), []);
-  assert.deepEqual(wantedFrom({ a: 1 }, [...rows(11, "approved"), ...rows(4, "approved", 900)]), [["a", "short", 1]]);
+  assert.deepEqual(wantedFrom(["a"], [...rows(9, "approved"), ...rows(2, "rejected")]), [["a", "long", 3], ["a", "short", 3]]);
+  assert.deepEqual(wantedFrom(["a"], [...rows(12, "approved"), ...rows(4, "approved", 900)]), []);
   const long = video("l", { contentDetails: { duration: "PT1H30M" } });
   assert.deepEqual(chooseFrom({}, "long", [long, video("x", { contentDetails: { duration: "PT50S" } })], new Set(), 5).map((v) => v.id), ["l"]);
   assert.deepEqual(chooseFrom({}, "short", [long], new Set(), 5), []);
 });
 
-test("health, food, law and scenes always wait, and so do sensitive titles from anyone", () => {
-  const t = (title) => ({ snippet: { title } });
-  for (const [id, g] of Object.entries(greats)) {
-    const waits = ["Fitness", "Food and meals", "Law and law firms", "Scenes from films and TV"].includes(g.topic);
-    if (people[id].anyone) assert.ok(!people[id].auto, id);
-    else assert.ok(people[id].name && (people[id].ids ?? people[id].handles).length, id);
-    assert.equal(statusFor(people[id], t("How to begin")), waits ? "suggested" : "approved", id);
+test("risky titles are left out, and ordinary words that look like them are not", () => {
+  const pass = (title) => chooseFrom(people.doac, "long", [video("a", { snippet: { title } })], new Set(), 5).length === 1;
+  for (const title of ["Trump and the election", "How to beat anxiety", "Bitcoin now", "SAVING MONEY WILL RUIN YOUR LIFE...", "Lose 10 kg with fasting", "Quitting your 9-5 in 9 months"]) assert.ok(!pass(title), title);
+  for (const title of ["Three speaking skills to practise", "How to feel secure", "A warm welcome"]) assert.ok(pass(title), title);
+});
+
+test("every channel has an address, a name to check and a place in the database", () => {
+  const sql = readFileSync(new URL("../supabase/migrations/20261229000000_channels_and_reports.sql", import.meta.url), "utf8");
+  for (const [id, p] of Object.entries(people)) {
+    assert.ok(p.name && (p.ids ?? p.handles).length, id);
+    assert.ok(sql.includes(`('${id}', `), id);
   }
-  assert.equal(statusFor(people.vinh, t("Three speaking skills to practise")), "approved");
-  for (const title of ["Trump and the election", "How to beat anxiety", "Bitcoin now", "SAVING MONEY WILL RUIN YOUR LIFE...", "Lose 10 kg with fasting"]) assert.equal(statusFor(people.doac, t(title)), "suggested", title);
 });
 
 test("upright videos are recognised", () => {
