@@ -61,7 +61,7 @@ export function chooseFrom(person, items, known, room) {
 }
 
 /** Is this really the person's channel? `c` is one item from YouTube's channels.list. */
-export const official = (person, c) => person.name.test(c?.snippet?.title ?? "") && Number(c.statistics?.subscriberCount ?? 0) >= 100000;
+export const official = (person, c) => person.name.test(c?.snippet?.title ?? "") && Number(c.statistics?.subscriberCount ?? 0) >= (person.min ?? 100000);
 
 /** People with room for more suggestions, as [id, how many]. */
 export function wantedFrom(people, rows) {

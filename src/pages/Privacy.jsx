@@ -19,7 +19,7 @@ export default function Privacy() {
           <>
             <section>
               <h2>With an account</h2>
-              <p className="soft">Your email, journey and plan, paths, lessons, active days, wishes with their pictures, and spending notes are saved so they follow you to other devices. They are stored with Supabase, in Ireland. The people who run Selftrick could reach what is stored.</p>
+              <p className="soft">Your email, journey and plan, paths, lessons, active days, wishes with their pictures, spending notes, videos watched, and the notes you write on lessons and videos are saved so they follow you to other devices. They are stored with Supabase, in Ireland. The app shows your progress and notes only to you. The people who run Selftrick see totals, such as how many people finished a course, and numbers below 5 are hidden. They look after the database, so they could reach what is stored there.</p>
             </section>
             <section>
               <h2>What never goes to your account</h2>

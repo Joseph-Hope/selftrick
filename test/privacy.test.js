@@ -87,3 +87,22 @@ test("the daily video search runs once, whoever asks", async () => {
   const claim = async () => (await db.query("select claim_finder_run() as ok")).rows[0].ok;
   assert.deepEqual([await claim(), await claim()], [true, false]);
 });
+
+test("course totals are for admins, hide small numbers and never say who", async () => {
+  const { db, as, save } = await start();
+  await db.exec(`insert into admins values ('${ANA}');
+    insert into videos (id, path, lesson, title, channel, seconds, status) values
+      ('aaaaaaaaaaa', 'by-x', 0, 'a', 'a', 60, 'approved'), ('bbbbbbbbbbb', 'by-x', 0, 'b', 'b', 60, 'approved'), ('ccccccccccc', 'by-x', 0, 'c', 'c', 60, 'suggested');`);
+  const totals = async () => (await as(ANA, "select course_totals() as t"))[0].t;
+  const watch = (seen) => ({ ...mine, seen, notes: { "piano:0": { text: "secret", at: "1" } } });
+  await save(BEN, watch(["aaaaaaaaaaa", "bbbbbbbbbbb"]));
+  assert.deepEqual(await totals(), { people: 1, courses: [{ path: "by-x", started: null, finished: null }] });
+  for (let i = 0; i < 5; i++) {
+    const id = `00000000-0000-0000-0000-0000000000${i}0`;
+    await db.exec(`insert into auth.users values ('${id}')`);
+    await save(id, watch(i ? ["aaaaaaaaaaa"] : ["aaaaaaaaaaa", "bbbbbbbbbbb"]));
+  }
+  assert.deepEqual(await totals(), { people: 6, courses: [{ path: "by-x", started: 6, finished: null }] });
+  await assert.rejects(as(BEN, "select course_totals()"), /admins only/);
+  await assert.rejects(as(null, "select course_totals()"), /permission denied/);
+});

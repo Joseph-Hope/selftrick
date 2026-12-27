@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
+import Note from "./Note.jsx";
 import { Icon } from "./ui.jsx";
 
 /** Plays one outside video. Nothing is loaded from YouTube until this opens. */
-export default function Watch({ video, onClose }) {
+export default function Watch({ video, onClose, onDone, note }) {
   const box = useRef(null);
   useEffect(() => box.current.showModal(), []);
   return (
@@ -27,7 +28,8 @@ export default function Watch({ video, onClose }) {
       <p className="small mt-2">
         Selftrick did not make this video. Playing it means you accept <a className="underline" href="https://www.youtube.com/t/terms" target="_blank" rel="noreferrer">YouTube’s terms</a>, and <a className="underline" href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Google’s privacy policy</a> applies.
       </p>
-      <button type="button" className="btn mt-4 w-full" onClick={() => box.current.close()}>Done</button>
+      {note && <div className="mt-4"><Note id={`video:${video.id}`} /></div>}
+      <button type="button" className="btn mt-4 w-full" onClick={() => { onDone?.(); box.current.close(); }}>{onDone ? "I watched it" : "Done"}</button>
     </dialog>
   );
 }

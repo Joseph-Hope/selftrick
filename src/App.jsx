@@ -5,11 +5,13 @@ import Account from "./pages/Account.jsx";
 import { Adhd, Focus, Join, With } from "./pages/Adhd.jsx";
 import { Board, Goal, NewWish, Ways } from "./pages/Board.jsx";
 import Feed from "./pages/Feed.jsx";
+import { Course, Courses } from "./pages/Courses.jsx";
+import Notes from "./pages/Notes.jsx";
 import { Buffett, Path, Paths } from "./pages/Paths.jsx";
 import Privacy from "./pages/Privacy.jsx";
 import Progress from "./pages/Progress.jsx";
 import { Areas, Journey, Level, Plan, Problem, Welcome } from "./pages/Start.jsx";
-import Great from "./pages/Great.jsx";
+import Totals from "./pages/Totals.jsx";
 import Videos from "./pages/Videos.jsx";
 import Won from "./pages/Won.jsx";
 import { FeedKnows, Look, You } from "./pages/You.jsx";
@@ -18,8 +20,8 @@ const tabs = [
   ["today", "Today", ["today", "won", "with"]],
   ["paths", "Paths", ["paths", "journey", "buffett", "learn"]],
   ["board", "Board", ["board"]],
-  ["progress", "Progress", ["progress"]],
-  ["you", "You", ["you", "adhd", "account", "privacy", "videos"]],
+  ["progress", "Progress", ["progress", "notes"]],
+  ["you", "You", ["you", "adhd", "account", "privacy", "videos", "totals"]],
 ];
 const without = ["", "problem", "plan", "areas", "level", "focus", "join"];
 
@@ -38,7 +40,7 @@ export default function App() {
         <Route path="/level" element={<Level />} />
         <Route path="/account" element={<Account />} />
         <Route path="/privacy" element={<Privacy />} />
-        <Route path="/learn/:id" element={<Great />} />
+        <Route path="/totals" element={<Totals />} />
         <Route path="/videos" element={<Videos />} />
         <Route path="/join" element={<Join />} />
         <Route path="/focus" element={<Focus />} />
@@ -49,6 +51,9 @@ export default function App() {
             <Route path="/won" element={<Won />} />
             <Route path="/paths" element={<Paths />} />
             <Route path="/paths/:id" element={<Path />} />
+            <Route path="/learn" element={<Courses />} />
+            <Route path="/learn/:id" element={<Course />} />
+            <Route path="/notes" element={<Notes />} />
             <Route path="/buffett" element={<Buffett />} />
             <Route path="/board" element={<Board />} />
             <Route path="/board/new" element={<NewWish />} />

@@ -57,13 +57,14 @@ Deno.serve(async () => {
     };
 
     for (const [id, room] of wantedFrom(people, rows)) {
-      const person = people[id as keyof typeof people];
+      const person: any = people[id as keyof typeof people]; // each entry has its own mix of fields
       let more = room;
-      for (const handle of person.handles) {
+      const places: Record<string, string>[] = [...(person.ids ?? []).map((id: string) => ({ id })), ...(person.handles ?? []).map((forHandle: string) => ({ forHandle }))];
+      for (const place of places) {
         if (more <= 0 || left <= 0) break;
-        const [channel] = await youtube("channels", { part: "snippet,statistics", forHandle: handle });
+        const [channel] = await youtube("channels", { part: "snippet,statistics", ...place });
         if (!official(person, channel)) {
-          console.warn(`Skipped @${handle}: not the channel we expect`);
+          console.warn(`Skipped a channel for ${id}: not the one we expect`);
           continue;
         }
         const picks = chooseFrom(person, await search({ channelId: channel.id, q: person.search, videoDuration: "short" }), known, more);

@@ -3,7 +3,7 @@
 import { defaults, itemKey, refill } from "./engine.js";
 
 // ADHD mode, reading settings, parked thoughts, daily checks and focus sessions are not on these lists. They never leave the device.
-const KEYS = ["v", "started", "problem", "plan", "picks", "levels", "wins", "learned", "day", "journeyDay", "active", "checks", "filmDone", "saved", "wishes", "spend"];
+const KEYS = ["v", "started", "problem", "plan", "picks", "levels", "wins", "learned", "day", "journeyDay", "active", "checks", "filmDone", "saved", "wishes", "spend", "seen", "notes"];
 const PREFS = ["tone", "perDay", "streak"];
 const pick = (from, keys) => Object.fromEntries(keys.filter((k) => from[k] !== undefined).map((k) => [k, from[k]]));
 
@@ -23,6 +23,8 @@ export function merge(local, data, today) {
   for (const [id, n] of Object.entries(local.levels)) levels[id] = Math.max(n, levels[id] ?? 0);
   const learned = { ...cloud.learned };
   for (const [k, l] of Object.entries(local.learned)) if (!learned[k] || l.due > learned[k].due) learned[k] = l;
+  const notes = { ...cloud.notes };
+  for (const [k, n] of Object.entries(local.notes)) if (!notes[k] || n.at > notes[k].at) notes[k] = n;
   const did = (s) => (s.day?.date === today ? s.day.did : []);
   const next = {
     ...local,
@@ -37,6 +39,8 @@ export function merge(local, data, today) {
     checks: Math.max(cloud.checks, local.checks),
     filmDone: cloud.filmDone || local.filmDone,
     saved: union(cloud.saved, local.saved),
+    seen: union(cloud.seen, local.seen),
+    notes,
     wishes: union(cloud.wishes, local.wishes, (w) => w.id),
     spend: union(cloud.spend, local.spend, (x) => x.id),
   };

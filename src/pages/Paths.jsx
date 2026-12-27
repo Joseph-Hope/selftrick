@@ -3,7 +3,6 @@ import Clips from "../components/Clips.jsx";
 import { Curve, Heading, Icon, Page, Split } from "../components/ui.jsx";
 import { journeys } from "../content/journeys.js";
 import { buffett, film, paths, skillIds } from "../content/paths.js";
-import { greats } from "../content/greats.js";
 import { feedPaths, itemKey, journeyOf, journeyWeek, levelOf, refill } from "../lib/engine.js";
 import { useStore } from "../lib/store.jsx";
 import { useClips } from "../lib/videos.js";
@@ -19,7 +18,6 @@ const front = (id, today) => (x) => {
 };
 
 export function Paths() {
-  const clips = useClips() ?? [];
   const { s, today } = useStore();
   const mine = feedPaths(s);
   const j = journeyOf(s);
@@ -56,12 +54,14 @@ export function Paths() {
         </div>
         <section className="flex flex-col gap-3">
           <h2 className="big text-[1.9rem]!">Learn from the greats</h2>
-          {Object.entries(greats).filter(([id, g]) => g.to || clips.some((v) => v.path === `by-${id}`)).map(([id, g]) => (
-            <Link key={id} to={g.to ?? `/learn/${id}`} className="flex flex-col gap-1 rounded-[18px] bg-(--btn) px-5 py-4 text-(--btnink)">
-              <span className="text-xl font-bold" style={{ fontStretch: "110%" }}>{g.name}</span>
-              <span>{g.line}</span>
-            </Link>
-          ))}
+          <Link to="/learn" className="flex flex-col gap-1 rounded-[18px] bg-(--btn) px-5 py-4 text-(--btnink)">
+            <span className="text-xl font-bold" style={{ fontStretch: "110%" }}>Short courses</span>
+            <span>Business, marketing, AI, money and everyday life</span>
+          </Link>
+          <Link to="/buffett" className="flex flex-col gap-1 rounded-[18px] border-[1.5px] border-(--edge) px-5 py-4">
+            <span className="text-xl font-bold" style={{ fontStretch: "110%" }}>Warren Buffett</span>
+            <span className="soft">Patience, value and owning good businesses</span>
+          </Link>
           <a href={film.url} target="_blank" rel="noreferrer" className="flex flex-col gap-1 rounded-[18px] border-[1.5px] border-(--edge) px-5 py-4">
             <span className="text-xl font-bold" style={{ fontStretch: "110%" }}>{film.title}</span>
             <span className="soft">Full films at {film.owner}, in a new tab</span>

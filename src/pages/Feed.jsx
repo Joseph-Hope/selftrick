@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import Check from "../components/Check.jsx";
 import { Breathe, Motion, Piano, Rail, useInView } from "../components/Lesson.jsx";
+import { NoteBox } from "../components/Note.jsx";
 import Spend from "../components/Spend.jsx";
 import Watch from "../components/Watch.jsx";
 import { Curve, Flame, Icon, Routes } from "../components/ui.jsx";
@@ -30,6 +31,7 @@ export default function Feed() {
   const [open, setOpen] = useState(null); // which small window is open: "spend" or "log"
   const videos = useVideos();
   const [watch, setWatch] = useState(null);
+  const [note, setNote] = useState(null); // the lesson whose note is open
   const items = visible(s);
   const did = s.day.did.length;
   const total = did + s.day.queue.length;
@@ -75,7 +77,7 @@ export default function Feed() {
       </div>
       <div ref={box} tabIndex={-1} className="feed h-full overflow-y-auto outline-none">
         {items.map((item) => (
-          <Item key={itemKey(item) + (item.slow ? "s" : "")} item={item} onDone={() => done(item)} onLater={() => notYet(item)} onOpen={setOpen} video={videos.get(`${item.id}:${item.lesson}`)} onWatch={setWatch} />
+          <Item key={itemKey(item) + (item.slow ? "s" : "")} item={item} onDone={() => done(item)} onLater={() => notYet(item)} onOpen={setOpen} video={videos.get(`${item.id}:${item.lesson}`)} onWatch={setWatch} onNote={setNote} />
         ))}
         <End empty={!items.length} did={did} more={s.day.queue.length > 0} />
       </div>
@@ -83,13 +85,14 @@ export default function Feed() {
         {say}
       </p>
       {open === "spend" && <Spend onClose={() => setOpen(null)} />}
-      {watch && <Watch video={watch} onClose={() => setWatch(null)} />}
+      {note && <NoteBox {...note} onClose={() => setNote(null)} />}
+      {watch && <Watch note video={watch} onClose={() => setWatch(null)} />}
       {open === "log" && <Check about={s.problem} onClose={() => setOpen(null)} />}
     </main>
   );
 }
 
-function Item({ item, onDone, onLater, onOpen, video, onWatch }) {
+function Item({ item, onDone, onLater, onOpen, video, onWatch, onNote }) {
   const { s, set } = useStore();
   const go = useNavigate();
   const ref = useRef(null);
@@ -146,12 +149,19 @@ function Item({ item, onDone, onLater, onOpen, video, onWatch }) {
             <strong>{isFilm ? "Documentary" : path.name}</strong>
             <span className="soft">{where}</span>
           </p>
+          <span className="flex shrink-0 gap-2">
+          {!isFilm && (
+            <button type="button" className="glass -my-1 inline-flex min-h-11 items-center rounded-full px-3.5 text-sm font-bold" aria-label={s.notes[key]?.text ? "Open my note" : "Write a note"} onClick={() => onNote({ id: key, title: lesson.title })}>
+              {s.notes[key]?.text ? "My note" : "Note"}
+            </button>
+          )}
           {video && (
             <button type="button" className="glass -my-1 inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-bold" aria-label={`Watch a video, ${length(video.seconds)}: ${video.title}`} onClick={() => onWatch(video)}>
               <Icon name="today" size={16} fill />
               Watch
             </button>
           )}
+          </span>
         </div>
         <h2 className="big text-[2.3rem]! leading-[0.96]! lg:text-[3.4rem]!">{lesson.title}</h2>
         <p className="leading-normal lg:text-lg">{lesson.tip}</p>

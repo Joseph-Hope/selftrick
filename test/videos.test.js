@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { paths } from "../src/content/paths.js";
-import { greats } from "../src/content/greats.js";
+import { greats, topics as subjects } from "../src/content/greats.js";
 import { choose, chooseFrom, details, official, playable, seconds, wanted, wantedFrom } from "../supabase/functions/find-videos/choose.js";
 import { people } from "../supabase/functions/find-videos/people.js";
 import { topics } from "../supabase/functions/find-videos/topics.js";
@@ -56,12 +56,14 @@ test("a lesson is searched only until it has a video", () => {
 
 test("every person the search knows has a page, and every page has a search", () => {
   assert.deepEqual(Object.keys(people).sort(), Object.keys(greats).sort());
+  for (const g of Object.values(greats)) assert.ok(subjects.includes(g.topic), g.name);
 });
 
 test("only the person's own large channel is used", () => {
   const channel = (title, subscriberCount) => ({ snippet: { title }, statistics: { subscriberCount } });
   assert.ok(official(people.hormozi, channel("Alex Hormozi", "3000000")));
   assert.ok(!official(people.hormozi, channel("Alex Hormozi", "900")));
+  assert.ok(official(people.centonomy, channel("Centonomy", "72000")));
   assert.ok(!official(people.hormozi, channel("Money Clips", "3000000")));
   assert.ok(!official(people.hormozi, undefined));
 });

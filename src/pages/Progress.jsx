@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { Flame, Heading, Page, Split } from "../components/ui.jsx";
+import { Flame, Heading, Page, RowLink, Split } from "../components/ui.jsx";
 import { paths } from "../content/paths.js";
 import { addDays, streak, week } from "../lib/engine.js";
 import { useStore } from "../lib/store.jsx";
@@ -25,10 +25,11 @@ export default function Progress() {
       {!cans.length && <Link to="/today" className="btn sm:w-fit sm:px-12">Go to today</Link>}
       <Split>
         <div className="flex flex-col gap-6">
-          {(cans.length > 0 || s.sessions > 0) && (
+          {(cans.length > 0 || s.sessions > 0 || s.seen.length > 0) && (
             <ul className="rows">
               <Stat n={cans.length}>{many(cans.length, "step you finished", "steps you finished")}</Stat>
               <Stat n={s.checks}>{many(s.checks, "lesson you came back to and still knew", "lessons you came back to and still knew")}</Stat>
+              {s.seen.length > 0 && <Stat n={s.seen.length}>{many(s.seen.length, "short video you watched", "short videos you watched")}</Stat>}
               <Stat n={s.sessions}>{many(s.sessions, "time you worked with the companion", "times you worked with the companion")}</Stat>
             </ul>
           )}
@@ -47,6 +48,10 @@ export default function Progress() {
               <p className="soft">Two rest days a week keep your streak. You have {restsLeft} left this week.</p>
             </section>
           )}
+          <div className="rows">
+            <RowLink to="/learn" title="My courses" text="How far you are in each one" />
+            <RowLink to="/notes" title="My notes" text="What you wrote on lessons and videos" />
+          </div>
           {due && (
             <section>
               <h2>Ready to check again</h2>

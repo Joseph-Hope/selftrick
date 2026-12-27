@@ -14,7 +14,7 @@ const approved = () =>
     .catch(() => []));
 
 /** Every approved video, or null until they arrive. Everything works without them, so a failed request only means no videos. */
-function useApproved() {
+export function useApproved() {
   const [videos, setVideos] = useState(URL ? null : []);
   useEffect(() => {
     if (!URL) return;
@@ -53,4 +53,10 @@ export async function decide(id, status) {
   const { data, error } = await db.from("videos").update({ status }).eq("id", id).select("id");
   if (error || !data.length) throw error ?? new Error("not allowed");
   asked = undefined;
+}
+export async function courseTotals() {
+  const db = await getClient();
+  const { data, error } = await db.rpc("course_totals");
+  if (error) throw error;
+  return data;
 }

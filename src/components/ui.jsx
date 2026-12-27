@@ -54,6 +54,8 @@ export const Heading = ({ children, sub, className = "title" }) => (
 /** Two columns on a computer, one on a phone. */
 export const Split = ({ children }) => <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-16">{children}</div>;
 
+export const Bar = ({ at, of }) => <span aria-hidden="true" className="block h-[5px] rounded-full" style={{ background: `linear-gradient(90deg, var(--mark) ${(at / of) * 100}%, var(--line) 0)` }} />;
+
 export function Choice({ label, options, value, onPick, hideLabel }) {
   return (
     <fieldset className="min-w-0">

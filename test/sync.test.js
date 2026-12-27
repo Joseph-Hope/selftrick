@@ -91,3 +91,12 @@ test("progress from a newer app version is left alone", async () => {
 test("merging with a device that has not started keeps the account", () => {
   assert.deepEqual(toCloud(merge(e.defaults, toCloud(begin()), D)), toCloud(begin()));
 });
+
+test("notes and watched videos follow the person, and the newest note wins", () => {
+  const note = (text, at) => ({ text, at });
+  const a = begin({ seen: ["one"], notes: { "piano:0": note("old", "1"), "video:x": note("", "5") } });
+  const b = begin({ seen: ["two"], notes: { "piano:0": note("new", "2"), "video:x": note("removed later", "4"), "money:1": note("mine", "1") } });
+  const m = merge(a, toCloud(b), D);
+  assert.deepEqual(m.seen.sort(), ["one", "two"]);
+  assert.deepEqual(m.notes, { "piano:0": note("new", "2"), "video:x": note("", "5"), "money:1": note("mine", "1") });
+});
