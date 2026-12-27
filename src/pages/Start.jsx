@@ -2,6 +2,7 @@ import { Link, Navigate, useNavigate } from "react-router";
 import { Choice, Heading, Page, Routes, Split } from "../components/ui.jsx";
 import { blocks, ifThen, journeys, stages, times } from "../content/journeys.js";
 import { paths, skillIds } from "../content/paths.js";
+import { accountsOn } from "../lib/account.jsx";
 import { journeyOf, journeyWeek, levelOf, refill } from "../lib/engine.js";
 import { useStore } from "../lib/store.jsx";
 
@@ -25,7 +26,8 @@ export const Welcome = () => (
         <Link to="/problem" className="btn sm:w-fit sm:px-12">
           Start
         </Link>
-        <p className="small">For adults. Not medical, therapy or financial advice. What you do here stays in this browser.</p>
+        {accountsOn && <Link to="/account" className="font-bold underline underline-offset-4 sm:w-fit">I have an account</Link>}
+        <p className="small">For adults. Not medical, therapy or financial advice. What you do here stays in this browser{accountsOn && ", unless you sign in"}.</p>
       </div>
     </div>
   </main>

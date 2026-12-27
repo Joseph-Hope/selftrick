@@ -1,7 +1,8 @@
 import { Link, Navigate, Route, Routes, useLocation } from "react-router";
 import { Icon } from "./components/ui.jsx";
 import { useStore } from "./lib/store.jsx";
-import { Adhd, Focus, With } from "./pages/Adhd.jsx";
+import Account from "./pages/Account.jsx";
+import { Adhd, Focus, Join, With } from "./pages/Adhd.jsx";
 import { Board, Goal, NewWish, Ways } from "./pages/Board.jsx";
 import Feed from "./pages/Feed.jsx";
 import { Buffett, Path, Paths } from "./pages/Paths.jsx";
@@ -15,9 +16,9 @@ const tabs = [
   ["paths", "Paths", ["paths", "journey", "buffett"]],
   ["board", "Board", ["board"]],
   ["progress", "Progress", ["progress"]],
-  ["you", "You", ["you", "adhd"]],
+  ["you", "You", ["you", "adhd", "account"]],
 ];
-const without = ["", "problem", "plan", "areas", "level", "focus"];
+const without = ["", "problem", "plan", "areas", "level", "focus", "join"];
 
 export default function App() {
   const { s } = useStore();
@@ -32,6 +33,9 @@ export default function App() {
         <Route path="/plan" element={<Plan />} />
         <Route path="/areas" element={<Areas />} />
         <Route path="/level" element={<Level />} />
+        <Route path="/account" element={<Account />} />
+        <Route path="/join" element={<Join />} />
+        <Route path="/focus" element={<Focus />} />
         <Route path="/you/look" element={<Look />} />
         {s.started && (
           <>
@@ -47,7 +51,6 @@ export default function App() {
             <Route path="/progress" element={<Progress />} />
             <Route path="/adhd" element={<Adhd />} />
             <Route path="/with" element={<With />} />
-            <Route path="/focus" element={<Focus />} />
             <Route path="/you" element={<You />} />
             <Route path="/you/feed" element={<FeedKnows />} />
           </>

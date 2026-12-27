@@ -1,9 +1,18 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { dayKey, defaults, openDay } from "./engine.js";
 
-// Everything is kept in this browser until accounts arrive.
+// Everything is kept in this browser. Signing in adds a copy in the person's account: see account.jsx.
 const KEY = "selftrick";
 const Store = createContext(null);
+
+// States the app made by itself, such as opening a new day. They are not changes the person made.
+const automatic = new WeakSet();
+const auto = (s) => (automatic.add(s), s);
+export const isAutomatic = (s) => automatic.has(s);
+const open = (s) => {
+  const next = openDay(s, dayKey());
+  return next === s ? s : auto(next);
+};
 
 function read() {
   try {
@@ -16,7 +25,7 @@ function read() {
 }
 
 export function StoreProvider({ children }) {
-  const [state, setState] = useState(() => openDay(read(), dayKey()));
+  const [state, setState] = useState(() => auto(openDay(read(), dayKey())));
   const [saves, setSaves] = useState(true);
 
   useEffect(() => {
@@ -30,8 +39,8 @@ export function StoreProvider({ children }) {
 
   // A new day can start while the app is open, and a second tab can change things.
   useEffect(() => {
-    const wake = () => document.visibilityState === "visible" && setState((s) => openDay(s, dayKey()));
-    const sync = (e) => e.key === KEY && setState(read());
+    const wake = () => document.visibilityState === "visible" && setState(open);
+    const sync = (e) => e.key === KEY && setState(auto(read()));
     document.addEventListener("visibilitychange", wake);
     window.addEventListener("storage", sync);
     return () => {
@@ -66,7 +75,9 @@ export function StoreProvider({ children }) {
       /** Change the state with a function, or with an object of new values. */
       set: (change) => setState((s) => (typeof change === "function" ? change(s) : { ...s, ...change })),
       pref: (change) => setState((s) => ({ ...s, prefs: { ...s.prefs, ...change } })),
-      erase: () => setState(defaults),
+      /** Show a state that came from the account. */
+      adopt: (next) => setState(open(auto(next))),
+      erase: () => setState(auto(defaults)),
     }),
     [state, saves],
   );

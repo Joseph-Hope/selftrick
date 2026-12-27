@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router";
 import { Choice, Heading, Page, RowLink, Split } from "../components/ui.jsx";
 import { film, paths } from "../content/paths.js";
 import { levelOf, refill } from "../lib/engine.js";
+import { accountsOn, useAccount } from "../lib/account.jsx";
 import { useStore } from "../lib/store.jsx";
 
 const onOff = [[true, "On"], [false, "Off"]];
@@ -15,6 +16,7 @@ function download(state) {
 
 export function You() {
   const { s, set, pref, today, erase, saves } = useStore();
+  const { user } = useAccount();
   const go = useNavigate();
   const [sure, setSure] = useState(false);
   return (
@@ -27,12 +29,13 @@ export function You() {
           <Choice label="Daily streak" options={onOff} value={s.prefs.streak} onPick={(streak) => pref({ streak })} />
         </div>
         <div className="rows">
+          {accountsOn && <RowLink to="/account" title={user ? "My account" : "Save my progress"} text={user ? `Signed in as ${user.email}` : "Keep it safe and use it on another device"} />}
           <RowLink to="/adhd" title="ADHD mode" text="Body doubling, tiny starts and less on the screen" />
           <RowLink to="/you/look" title="Look, text and sound" text="Colours, letters, text size and movement" />
           <RowLink to="/you/feed" title="What my feed knows" text="See and clear the choices it learns from" />
           <RowLink onClick={() => download(s)} title="Download everything" text="One file with your paths, wishes, notes and history" />
-          <RowLink onClick={() => setSure(true)} title="Delete everything" text="Removes all of it from this browser" />
-          {sure && (
+          {!user && <RowLink onClick={() => setSure(true)} title="Delete everything" text="Removes all of it from this browser" />}
+          {sure && !user && (
             <div role="alert" className="flex flex-col gap-3 py-4">
               <p className="font-semibold">Delete all your progress, notes and wishes? This cannot be undone.</p>
               <div className="flex flex-wrap gap-2.5">
