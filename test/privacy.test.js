@@ -13,7 +13,7 @@ const dir = new URL("../supabase/migrations/", import.meta.url);
 async function start() {
   const db = new PGlite();
   await db.exec(`
-    create role anon; create role authenticated;
+    create role anon; create role authenticated; create role service_role bypassrls;
     create schema auth; grant usage on schema auth to anon, authenticated;
     create table auth.users (id uuid primary key);
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('app.user', true), '')::uuid $$;
@@ -63,4 +63,27 @@ test("deleting an account removes that person's row and nobody else's", async ()
   await as(ANA, "select delete_my_account()");
   assert.deepEqual((await db.query("select user_id from progress")).rows, [{ user_id: BEN }]);
   assert.deepEqual((await db.query("select id from auth.users")).rows, [{ id: BEN }]);
+});
+
+test("only an admin sees suggested videos or decides about them", async () => {
+  const { db, as } = await start();
+  await db.exec(`insert into admins values ('${ANA}');
+    insert into videos (id, path, lesson, title, channel, seconds, status) values
+      ('aaaaaaaaaaa', 'money', 0, 'a', 'a', 60, 'suggested'), ('bbbbbbbbbbb', 'money', 0, 'b', 'b', 60, 'approved');`);
+  const ids = async (who) => (await as(who, "select id from videos order by id")).map((v) => v.id[0]).join("");
+  assert.deepEqual([await ids(null), await ids(BEN), await ids(ANA)], ["b", "b", "ab"]);
+  assert.equal((await as(BEN, "update videos set status = 'rejected' returning id")).length, 0);
+  await assert.rejects(as(null, "update videos set status = 'approved'"), /permission denied/);
+  await assert.rejects(as(ANA, "update videos set title = 'x'"), /permission denied/);
+  await assert.rejects(as(BEN, `insert into admins values ('${BEN}')`), /permission denied/);
+  assert.equal((await as(BEN, "select * from admins")).length, 0);
+  assert.equal((await as(ANA, "update videos set status = 'approved' where id = 'aaaaaaaaaaa' returning id")).length, 1);
+});
+
+test("the daily video search runs once, whoever asks", async () => {
+  const { db, as } = await start();
+  await assert.rejects(as(BEN, "select claim_finder_run()"), /permission denied/);
+  await db.exec("set role service_role");
+  const claim = async () => (await db.query("select claim_finder_run() as ok")).rows[0].ok;
+  assert.deepEqual([await claim(), await claim()], [true, false]);
 });

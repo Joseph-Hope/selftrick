@@ -6,8 +6,10 @@ import { Adhd, Focus, Join, With } from "./pages/Adhd.jsx";
 import { Board, Goal, NewWish, Ways } from "./pages/Board.jsx";
 import Feed from "./pages/Feed.jsx";
 import { Buffett, Path, Paths } from "./pages/Paths.jsx";
+import Privacy from "./pages/Privacy.jsx";
 import Progress from "./pages/Progress.jsx";
 import { Areas, Journey, Level, Plan, Problem, Welcome } from "./pages/Start.jsx";
+import Videos from "./pages/Videos.jsx";
 import Won from "./pages/Won.jsx";
 import { FeedKnows, Look, You } from "./pages/You.jsx";
 
@@ -16,7 +18,7 @@ const tabs = [
   ["paths", "Paths", ["paths", "journey", "buffett"]],
   ["board", "Board", ["board"]],
   ["progress", "Progress", ["progress"]],
-  ["you", "You", ["you", "adhd", "account"]],
+  ["you", "You", ["you", "adhd", "account", "privacy", "videos"]],
 ];
 const without = ["", "problem", "plan", "areas", "level", "focus", "join"];
 
@@ -34,6 +36,8 @@ export default function App() {
         <Route path="/areas" element={<Areas />} />
         <Route path="/level" element={<Level />} />
         <Route path="/account" element={<Account />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/videos" element={<Videos />} />
         <Route path="/join" element={<Join />} />
         <Route path="/focus" element={<Focus />} />
         <Route path="/you/look" element={<Look />} />

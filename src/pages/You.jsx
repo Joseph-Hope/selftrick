@@ -17,7 +17,7 @@ function download(state) {
 
 export function You() {
   const { s, set, pref, today, erase, saves } = useStore();
-  const { user } = useAccount();
+  const { user, admin } = useAccount();
   const go = useNavigate();
   const [sure, setSure] = useState(false);
   return (
@@ -31,9 +31,11 @@ export function You() {
         </div>
         <div className="rows">
           {accountsOn && <RowLink to="/account" title={user ? "My account" : "Save my progress"} text={user ? `Signed in as ${user.email}` : "Keep it safe and use it on another device"} />}
+          {admin && <RowLink to="/videos" title="Choose videos" text="Only you see this. Approve what people can watch" />}
           <RowLink to="/adhd" title="ADHD mode" text="Body doubling, tiny starts and less on the screen" />
           <RowLink to="/you/look" title="Look, text and sound" text="Colours, letters, text size and movement" />
           <RowLink to="/you/feed" title="What my feed knows" text="See and clear the choices it learns from" />
+          <RowLink to="/privacy" title="Privacy" text="What is kept, where it is and how to remove it" />
           <RowLink onClick={() => download(s)} title="Download everything" text="One file with your paths, wishes, notes and history" />
           {!user && <RowLink onClick={() => setSure(true)} title="Delete everything" text="Removes all of it from this browser" />}
           {sure && !user && (

@@ -28,7 +28,7 @@ export const Welcome = () => (
           Start
         </Link>
         {accountsOn && <Link to="/account" className="font-bold underline underline-offset-4 sm:w-fit">I have an account</Link>}
-        <p className="small">For adults. Not medical, therapy or financial advice. What you do here stays in this browser{accountsOn && ", unless you sign in"}.</p>
+        <p className="small">For adults. Not medical, therapy or financial advice. What you do here stays in this browser{accountsOn && ", unless you sign in"}. <Link to="/privacy" className="underline underline-offset-4">Privacy</Link></p>
       </div>
     </div>
   </main>

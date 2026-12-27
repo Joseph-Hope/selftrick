@@ -1,0 +1,53 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { paths } from "../src/content/paths.js";
+import { choose, playable, seconds, wanted } from "../supabase/functions/find-videos/choose.js";
+import { topics } from "../supabase/functions/find-videos/topics.js";
+
+const video = (id, x = {}) => ({
+  id,
+  snippet: { title: "How to save", channelTitle: id, channelId: id, ...x.snippet },
+  contentDetails: { duration: "PT4M", ...x.contentDetails },
+  status: { embeddable: true, privacyStatus: "public", madeForKids: false, ...x.status },
+  statistics: { viewCount: "50000", ...x.statistics },
+});
+
+test("every search belongs to a lesson that exists", () => {
+  for (const key of Object.keys(topics)) {
+    const [path, n] = key.split(":");
+    assert.ok(paths[path]?.lessons[n], key);
+  }
+});
+
+test("video lengths are read correctly", () => {
+  assert.deepEqual(["PT45S", "PT4M", "PT1H2M3S", "P1DT1S", "nonsense", undefined].map(seconds), [45, 240, 3723, 86401, 0, 0]);
+});
+
+test("only suitable videos are suggested", () => {
+  const no = [
+    video("long", { contentDetails: { duration: "PT40M" } }),
+    video("live", { contentDetails: { duration: "P0D" } }),
+    video("hype", { snippet: { title: "Get RICH with forex signals" } }),
+    video("day", { snippet: { title: "I earn $500 a day" } }),
+    video("few", { statistics: { viewCount: "12" } }),
+    video("kids", { status: { madeForKids: true } }),
+    video("locked", { status: { embeddable: false } }),
+    video("adult", { contentDetails: { contentRating: { ytRating: "ytAgeRestricted" } } }),
+    video("blocked", { contentDetails: { regionRestriction: { blocked: ["KE"] } } }),
+    video("elsewhere", { contentDetails: { regionRestriction: { allowed: ["US"] } } }),
+    video("seen"),
+  ];
+  assert.deepEqual(choose([...no, video("good")], new Set(["seen"]), 3).map((v) => v.id), ["good"]);
+  assert.ok(playable(video("x")));
+});
+
+test("suggestions come from different channels, and never more than there is room for", () => {
+  const same = { snippet: { channelId: "one" } };
+  assert.deepEqual(choose([video("a", same), video("b", same), video("c"), video("d")], new Set(), 2).map((v) => v.id), ["a", "c"]);
+});
+
+test("a lesson is searched only until it has a video", () => {
+  const t = { "money:0": "a", "money:1": "b", "money:2": "c" };
+  const row = (lesson, status) => ({ path: "money", lesson, status });
+  assert.deepEqual(wanted(t, [row(0, "approved"), row(1, "suggested"), row(1, "rejected")]), [["money:1", 2], ["money:2", 3]]);
+});

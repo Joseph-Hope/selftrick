@@ -58,6 +58,7 @@ export const useAccount = () => useContext(Account);
 export function AccountProvider({ children }) {
   const { s, today, adopt, erase } = useStore();
   const [user, setUser] = useState(null);
+  const [admin, setAdmin] = useState(null); // true, false, or null while it is not known
   const [ready, setReady] = useState(!accountsOn);
   const [status, setStatus] = useState("saving"); // saving, saved or waiting
   const now = useRef({ s, today });
@@ -114,6 +115,16 @@ export function AccountProvider({ children }) {
   }, [id, adopt]);
 
   useEffect(() => {
+    if (!ready) return;
+    if (!id) return setAdmin(false);
+    setAdmin(null);
+    getClient()
+      .then((db) => db.from("admins").select("user_id").maybeSingle())
+      .then(({ data }) => setAdmin(Boolean(data)))
+      .catch(() => setAdmin(false));
+  }, [id, ready]);
+
+  useEffect(() => {
     if (!id) return;
     sync();
     const wake = () => sync();
@@ -139,6 +150,7 @@ export function AccountProvider({ children }) {
     () => ({
       user,
       ready,
+      admin,
       status,
       linkFailed,
       sync,
@@ -174,7 +186,7 @@ export function AccountProvider({ children }) {
         erase();
       },
     }),
-    [user, ready, status, connect, sync, erase],
+    [user, ready, admin, status, connect, sync, erase],
   );
   return <Account.Provider value={value}>{children}</Account.Provider>;
 }

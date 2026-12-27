@@ -2,7 +2,7 @@
 
 A web app that turns one hard problem into a nine-week journey of short lessons and small real actions. The feed follows what a person can do, not what they watch.
 
-Everything is kept in the person's own browser. Signing in by email adds a copy in their account, so progress follows them to another device. AI help and the video finder come next.
+Everything is kept in the person's own browser. Signing in by email adds a copy in their account, so progress follows them to another device. AI help is on hold.
 
 ```
 npm install
@@ -21,6 +21,7 @@ npm run build   # make the version to publish
 | `src/lib/account.jsx` | Sign-in with Supabase |
 | `src/lib/friend.js` | Working beside a friend by private link. Nothing is stored. |
 | `supabase/migrations/` | The database table and its privacy rules |
+| `supabase/functions/find-videos/` | Searches YouTube once a day for each lesson. `topics.js` holds the searches. |
 | `src/pages/` | One file for each group of screens |
 
 ## Rules this app keeps
@@ -29,4 +30,5 @@ npm run build   # make the version to publish
 - ADHD mode is open to everyone. The app never asks about a diagnosis and does not treat ADHD.
 - ADHD mode, reading settings, daily checks and parked thoughts never go to the account, because they could hint at someone's health. The database refuses them too.
 - Lessons about money explain ideas. They never say what to buy.
+- Outside videos are shown only after an admin approves them. No AI is involved.
 - No invented users, results or reviews.
