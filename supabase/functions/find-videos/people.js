@@ -47,7 +47,7 @@ export const people = {
   lawshelf: { handles: ["LawShelf"], name: /lawshelf/i, min: 5000, views: 200, search: "business law corporations contracts course", long: "medium" },
   omwansa: { handles: ["omwansalawtalks"], name: /omwansa/i, min: 500, views: 100, search: "Kenya company law business law explained", long: "medium" },
   smallfirm: { handles: ["HTMASLF"], name: /manage a small law firm/i, min: 1000, views: 200, search: "how a law firm works and makes money", long: "medium" },
-  smbteam: { handles: ["SMBTeamOfficial"], name: /smb team/i, min: 1000, views: 200, search: "how to grow a law firm", long: "medium" },
+  smbteam: { handles: ["SMBTeamOfficial"], name: /smb ?team/i, min: 300, views: 200, search: "how to grow a law firm", long: "medium" },
   suits: { ids: ["UCoSwRgn1R8fPBNI-c4yjWUw"], name: /^suits/i, min: 500000, search: "Harvey Specter negotiation deal contract scene", long: "medium" },
   movieclips: { handles: ["MOVIECLIPS"], name: /movieclips/i, search: "inspiring speech never give up scene", long: "medium" },
   sharktank: { ids: ["UCREgA-BmOocJ9Is_bZV6aJQ"], name: /shark tank/i, search: "best pitch how to pitch a business", long: "medium" },

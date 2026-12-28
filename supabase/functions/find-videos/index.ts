@@ -71,7 +71,7 @@ Deno.serve(async () => {
         if (!channels.has(name)) {
           const [channel] = await youtube("channels", { part: "snippet,statistics", ...place });
           const ok = official(person, channel);
-          if (!ok) console.warn(`Skipped a channel for ${id}: not the one we expect`);
+          if (!ok) console.warn(`Skipped a channel for ${id}: found "${channel?.snippet?.title}" with ${channel?.statistics?.subscriberCount} subscribers`);
           channels.set(name, ok ? channel : undefined);
         }
         const channel = channels.get(name);
