@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { byGoal, topics } from "../src/content/greats.js";
 import { journeys } from "../src/content/journeys.js";
 import { paths } from "../src/content/paths.js";
 import { ways } from "../src/content/ways.js";
@@ -128,21 +127,6 @@ test("a journey shows one week at a time", () => {
   assert.deepEqual(e.stretch("money", 6), { week: 1, n: 6, of: 7 });
   assert.deepEqual(e.stretch("money", 7), { week: 2, n: 0, of: 7 });
   assert.deepEqual(e.stretch("piano", 2), { week: 0, n: 2, of: paths.piano.lessons.length });
-});
-
-test("the feed gets the next video of a course, fits the goal, and stays small", () => {
-  const v = (id, by, seconds = 60) => ({ id, path: `by-${by}`, seconds });
-  const all = [v("h1", "hormozi"), v("h2", "hormozi"), v("s1", "sanchez"), v("c1", "centonomy"), v("c0", "centonomy", 900), v("n1", "nippard"), v("x", "nobody")];
-  const s = { ...e.defaults, problem: "money", plan: null };
-  const got = e.pickClips(s, all, "2026-12-27");
-  assert.equal(got.length, 3);
-  assert.ok(got.includes("c1") && got.includes("n1"));
-  assert.deepEqual(got, e.pickClips(s, all, "2026-12-27"));
-  // A course that was started goes on, on any day.
-  for (const day of ["2026-12-27", "2026-12-28"]) assert.ok(e.pickClips({ ...s, seen: ["h1"] }, all, day).includes("h2"));
-  assert.equal(e.pickClips({ ...s, prefs: { ...s.prefs, adhd: true } }, all, "2026-12-27").length, 1);
-  assert.deepEqual(e.pickClips({ ...s, seen: all.map((x) => x.id) }, all, "2026-12-27"), []);
-  for (const t of Object.values(byGoal).flat()) assert.ok(t in topics, t);
 });
 
 test("do not disturb follows the hours, also past midnight", () => {

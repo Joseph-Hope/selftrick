@@ -121,7 +121,7 @@ export function FeedKnows() {
     });
   return (
     <Page title="What my feed knows">
-      <Heading sub="Your feed uses only the paths you chose, the steps you finished and the videos you marked as watched. It does not measure how long you watch.">What my feed knows</Heading>
+      <Heading sub="Your feed uses only the paths you chose, the steps you finished, and the videos you liked, watched or marked as not for you. It does not measure how long you watch.">What my feed knows</Heading>
       <div className="flex max-w-3xl flex-col gap-4"><Choice label="Short videos in my feed" options={onOff} value={s.prefs.clips} onPick={(clips) => pref({ clips })} />
         {s.prefs.clips && <Choice label="Start them by themselves, without sound" options={onOff} value={Boolean(s.prefs.autoplay)} onPick={(autoplay) => pref({ autoplay })} />}
         <p className="small">When videos start by themselves, YouTube can see that you are watching, and they use more data. They do not start by themselves in ADHD mode, with calm movement or Do not disturb, or when your device saves data.</p>
@@ -137,6 +137,12 @@ export function FeedKnows() {
           </li>
         ))}
       </ul>
+      {s.liked.length + s.passed.length > 0 && (
+        <div className="flex max-w-3xl flex-wrap items-center justify-between gap-3">
+          <p>{s.liked.length} liked, {s.passed.length} not for you</p>
+          <button type="button" className="chip" onClick={() => set((x) => ({ ...x, liked: [], passed: [] }))}>Forget these</button>
+        </div>
+      )}
       {s.saved.length > 0 && (
         <section className="max-w-3xl">
           <h2>Saved lessons</h2>

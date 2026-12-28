@@ -7,7 +7,7 @@ import { Icon } from "./ui.jsx";
 const Rail = ({ icon, label, ...rest }) => (
   <button type="button" className="flex min-h-[66px] min-w-[58px] flex-col items-center gap-1 text-[13px] font-semibold text-white" {...rest}>
     <span className="glass round size-[46px]">
-      <Icon name={icon} fill={icon === "today"} />
+      <Icon name={icon} fill={icon === "today" || (icon === "like" && rest["aria-pressed"])} />
     </span>
     {label}
   </button>
