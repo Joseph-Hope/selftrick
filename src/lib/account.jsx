@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { clearJournal } from "./journal.js";
 import { isAutomatic, useStore } from "./store.jsx";
 import { merge, syncOnce, toCloud } from "./sync.js";
 
@@ -173,6 +174,7 @@ export function AccountProvider({ children }) {
         const { error } = await db.auth.signOut({ scope: "local" });
         if (error) throw error;
         write(META, null);
+        await clearJournal().catch(() => {});
         erase();
       },
       async deleteAccount() {
@@ -183,6 +185,7 @@ export function AccountProvider({ children }) {
         write(SESSION, null); // The account is gone, so forget it here even if signing out failed.
         setUser(null);
         write(META, null);
+        await clearJournal().catch(() => {});
         erase();
       },
     }),

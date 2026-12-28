@@ -138,3 +138,24 @@ test("switching a channel off hides its videos, and only an admin can do it", as
   assert.equal((await off(ANA)).length, 1);
   assert.deepEqual([await seen(null), await seen(BEN), await seen(ANA)], [0, 0, 1]);
 });
+
+test("a journal is only for its owner, keeps nothing of a removed entry, and has a limit for pictures", async () => {
+  const { db, as } = await start();
+  const img = "data:image/jpeg;base64,AAAA";
+  const add = (who, n, extra = {}) => as(who, "insert into entries (id, kind, day, body, img, at) values ($1, 'journal', '2026-12-28', $2, $3, now()) returning id", [`00000000-0000-0000-0000-${String(n).padStart(12, "0")}`, extra.body ?? "hi", extra.img ?? null]);
+  await assert.rejects(add(null, 1), /permission denied/);
+  await add(ANA, 1);
+  await db.exec(`insert into admins values ('${BEN}')`);
+  assert.equal((await as(BEN, "select * from entries")).length, 0);
+  assert.equal((await as(BEN, "update entries set body = 'x' returning id")).length, 0);
+  assert.equal((await as(BEN, "delete from entries returning id")).length, 0);
+  await assert.rejects(as(ANA, "update entries set gone = true"), /nothing_is_left/);
+  await as(ANA, "update entries set gone = true, body = ''");
+  await assert.rejects(add(ANA, 2, { img: "https://tracker.example/x.jpg" }), /check constraint/);
+  for (let i = 10; i < 70; i++) await add(ANA, i, { img });
+  await assert.rejects(add(ANA, 70, { img }), /sixty pictures/);
+  await add(ANA, 71);
+  await add(BEN, 10, { img });
+  await db.exec(`delete from auth.users where id = '${ANA}'`);
+  assert.equal((await db.query("select * from entries")).rows.length, 1);
+});

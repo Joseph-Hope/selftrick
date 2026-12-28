@@ -2,19 +2,12 @@ import { useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
 import { Choice, Heading, Page, Split } from "../components/ui.jsx";
 import { ways, whens } from "../content/ways.js";
+import { useAccount } from "../lib/account.jsx";
 import { wishRoom } from "../lib/engine.js";
+import { shrink } from "../lib/picture.js";
 import { useStore } from "../lib/store.jsx";
 
 const tones = { day: ["#c8240d", "#120907", "#8f1408", "#b4400a"], night: ["#6d28d9", "#1a0e33", "#3a1a78", "#7c3aed"] };
-
-/** Make a picture small enough to keep in the browser. */
-async function shrink(file) {
-  const img = await createImageBitmap(file);
-  const k = Math.min(1, 640 / Math.max(img.width, img.height));
-  const c = Object.assign(document.createElement("canvas"), { width: Math.round(img.width * k), height: Math.round(img.height * k) });
-  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-  return c.toDataURL("image/jpeg", 0.75);
-}
 
 export function Board() {
   const { s } = useStore();
@@ -44,6 +37,7 @@ export function Board() {
 
 export function NewWish() {
   const { s, set } = useStore();
+  const { user } = useAccount();
   const go = useNavigate();
   const [title, setTitle] = useState("");
   const [so, setSo] = useState("");
@@ -89,7 +83,7 @@ export function NewWish() {
           </label>
           {wrong === "picture" && <p role="alert" className="font-semibold">That file could not be opened as a picture. Try another one.</p>}
           {img && <img src={img} alt="Your picture" className="max-h-52 w-fit rounded-2xl" />}
-          <p className="small">Your picture stays in this browser.</p>
+          <p className="small">{user ? "Your picture is saved in your account." : "Your picture stays in this browser."}</p>
         </div>
         <button className="btn sm:w-fit sm:px-12">Make my plan</button>
       </form>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
 import { Heading, Page, Split } from "../components/ui.jsx";
 import { accountsOn, codesOn, useAccount } from "../lib/account.jsx";
+import { onlyHere } from "../lib/journal.js";
 import { useStore } from "../lib/store.jsx";
 
 const why = (e) => {
@@ -98,7 +99,7 @@ function SignIn() {
 const WhatIsSaved = () => (
   <section className="glass card flex flex-col gap-3">
     <h2>What goes in your account</h2>
-    <p className="soft">Your email, journey and plan, paths, lessons, active days, wishes with their pictures, spending notes, videos watched or reported, your notes and your flash cards.</p>
+    <p className="soft">Your email, journey and plan, paths, lessons, active days, wishes with their pictures, spending notes, videos watched or reported, your notes and your flash cards. Your journal and progress photos only if you choose that.</p>
     <h2>What stays on this device</h2>
     <p className="soft">ADHD mode, daily checks about stress or starting, parked thoughts, focus sessions, and your text, colour, movement, sound and do not disturb settings.</p>
     <p className="small">Other people using Selftrick can’t see your account. The people who run Selftrick could reach what is stored, so leave out anything you would not want kept. You can delete it all at any time. <Link to="/privacy" className="underline underline-offset-4">More about privacy</Link></p>
@@ -114,6 +115,12 @@ function SignedIn() {
   const [sure, setSure] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [lose, setLose] = useState(0); // journal entries that are only in this browser
+  const leave = async () => {
+    const n = lose ? 0 : await onlyHere().catch(() => 0);
+    if (n) return setLose(n);
+    run(signOut, "Your newest progress is not saved yet, so you are still signed in. Connect to the internet and try again.");
+  };
   const run = async (work, sorry) => {
     setBusy(true);
     setError("");
@@ -137,7 +144,8 @@ function SignedIn() {
           {status === "waiting" && <button type="button" className="btn line sm:w-fit" onClick={sync}>Try now</button>}
           <Link to={s.started ? "/today" : "/problem"} className="btn sm:w-fit sm:px-12">{s.started ? "Go to today" : "Start my journey"}</Link>
           <div>
-            <button type="button" className="btn line sm:w-fit" disabled={busy} onClick={() => run(signOut, "Your newest progress is not saved yet, so you are still signed in. Connect to the internet and try again.")}>Sign out</button>
+            <button type="button" className="btn line sm:w-fit" disabled={busy} onClick={leave}>{lose ? "Sign out and delete them" : "Sign out"}</button>
+            {lose > 0 && <p role="alert" className="mt-2 font-semibold">{lose === 1 ? "1 journal entry is" : `${lose} journal entries are`} only in this browser, and signing out deletes {lose === 1 ? "it" : "them"}. You can keep a copy in your account from your <Link to="/journal" className="underline underline-offset-4">journal</Link>, or download everything from You.</p>}
             <p className="small mt-2">Signing out clears Selftrick from this browser, including what stays only on this device. Your account keeps the rest.</p>
           </div>
           <button type="button" className="link self-start" onClick={() => setSure(true)}>Delete my account</button>

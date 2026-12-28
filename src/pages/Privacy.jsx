@@ -26,6 +26,10 @@ export default function Privacy() {
               <p className="soft">ADHD mode, daily checks, parked thoughts, focus sessions, and your text, colour, movement, sound and do not disturb settings. Some of these could say something about your health.</p>
             </section>
             <section>
+              <h2>Your journal and progress photos</h2>
+              <p className="soft">They stay in this browser unless you choose to keep a copy in your account. No feature lets anyone else open them. The people who run Selftrick could reach a copy in the database, as with your notes. Selftrick removes the place that a camera hides in a picture.</p>
+            </section>
+            <section>
               <h2>Reporting a video</h2>
               <p className="soft">If you are signed in, Selftrick keeps which video you reported and why. The people who run Selftrick see the reason in the app, not your name.</p>
             </section>

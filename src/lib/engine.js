@@ -10,7 +10,7 @@ const MAX_WISHES = 3;
 export const defaults = {
   v: 1,
   started: false,
-  prefs: { night: null, calm: false, letters: "standard", size: 1, sound: true, tone: "gentle", perDay: 6, streak: true, clips: true, autoplay: null, adhd: false, quiet: "off", quietFrom: "21:00", quietTo: "07:00" },
+  prefs: { night: null, calm: false, letters: "standard", size: 1, sound: true, tone: "gentle", perDay: 6, streak: true, clips: true, autoplay: null, journalCopy: false, adhd: false, quiet: "off", quietFrom: "21:00", quietTo: "07:00" },
   problem: null,
   plan: null, // { block, when, since }
   picks: [],
@@ -124,7 +124,7 @@ export const itemKey = (i) => `${i.id}:${i.lesson}:${i.kind}`;
 /** Later steps on a path stay hidden until the step before them is done. */
 export const visible = (s) => (s.day?.queue ?? []).filter((i) => i.kind !== "next" || i.lesson <= levelOf(s, i.id));
 
-const markActive = (s, today) => (s.active.includes(today) ? s : { ...s, active: [...s.active, today].sort() });
+export const markActive = (s, today) => (s.active.includes(today) ? s : { ...s, active: [...s.active, today].sort() });
 
 /** The person said "I can do it". */
 export function finish(s, item, today) {

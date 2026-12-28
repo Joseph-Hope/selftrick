@@ -7,6 +7,7 @@ import { Board, Goal, NewWish, Ways } from "./pages/Board.jsx";
 import Feed from "./pages/Feed.jsx";
 import { Cards, Deck } from "./pages/Cards.jsx";
 import { Course, Courses } from "./pages/Courses.jsx";
+import Journal from "./pages/Journal.jsx";
 import Notes from "./pages/Notes.jsx";
 import { Buffett, Path, Paths } from "./pages/Paths.jsx";
 import Privacy from "./pages/Privacy.jsx";
@@ -21,7 +22,7 @@ const tabs = [
   ["today", "Today", ["today", "won", "with"]],
   ["paths", "Paths", ["paths", "journey", "buffett", "learn", "cards"]],
   ["board", "Board", ["board"]],
-  ["progress", "Progress", ["progress", "notes"]],
+  ["progress", "Progress", ["progress", "notes", "journal"]],
   ["you", "You", ["you", "adhd", "account", "privacy", "videos", "totals"]],
 ];
 const without = ["", "problem", "plan", "areas", "level", "focus", "join"];
@@ -56,6 +57,7 @@ export default function App() {
             <Route path="/learn/:id" element={<Course />} />
             <Route path="/cards" element={<Cards />} />
             <Route path="/cards/:id" element={<Deck />} />
+            <Route path="/journal" element={<Journal />} />
             <Route path="/notes" element={<Notes />} />
             <Route path="/buffett" element={<Buffett />} />
             <Route path="/board" element={<Board />} />

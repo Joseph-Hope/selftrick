@@ -50,6 +50,7 @@ export default function Progress() {
           )}
           <div className="rows">
             <RowLink to="/learn" title="My courses" text="How far you are in each one" />
+            <RowLink to="/journal" title="Journal and photos" text="Write about your day, or take a picture of your progress" />
             <RowLink to="/notes" title="My notes" text="What you wrote on lessons and videos" />
           </div>
           {due && (
