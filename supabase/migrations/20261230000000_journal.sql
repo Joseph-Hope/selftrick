@@ -25,14 +25,14 @@ as $$
 begin
   if new.img is not null and (tg_op = 'INSERT' or old.img is null) then
     perform pg_advisory_xact_lock(hashtext('entries' || new.user_id::text));
-    if (select count(*) from public.entries where user_id = new.user_id and img is not null) >= 60 then
+    if (select count(*) from public.entries where user_id = new.user_id and id <> new.id and img is not null) >= 60 then
       raise exception 'sixty pictures' using errcode = 'P0001';
     end if;
     if pg_total_relation_size('public.entries') > 300000000 then
       raise exception 'no room' using errcode = 'P0001';
     end if;
   end if;
-  if tg_op = 'INSERT' and (select count(*) from public.entries where user_id = new.user_id) >= 3000 then
+  if tg_op = 'INSERT' and (select count(*) from public.entries where user_id = new.user_id and id <> new.id) >= 3000 then
     raise exception 'too many entries' using errcode = 'P0001';
   end if;
   return new;

@@ -8,5 +8,6 @@ test("the newest version of an entry wins, and one that never left the device is
   const remote = [e("same", "2026-12-28T10:00:00+00:00"), e("mine", "2026-12-28T11:00:00+00:00"), e("theirs", "2026-12-28T11:00:00+00:00"), e("other", "2026-12-28T11:00:00+00:00"), e("removed", "2026-12-28T11:00:00+00:00")];
   const { push, pull } = compare(local, remote);
   assert.deepEqual(push.map((x) => x.id), ["new", "mine", "removed"]);
+  assert.deepEqual(compare([{ ...e("pic", "2026-12-28T10:00:00Z"), img: "x" }, e("text", "2026-12-28T10:00:00Z")], []).push.map((x) => x.id), ["text", "pic"]);
   assert.deepEqual(pull, ["theirs", "other"]);
 });

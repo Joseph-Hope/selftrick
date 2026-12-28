@@ -154,6 +154,8 @@ test("a journal is only for its owner, keeps nothing of a removed entry, and has
   await assert.rejects(add(ANA, 2, { img: "https://tracker.example/x.jpg" }), /check constraint/);
   for (let i = 10; i < 70; i++) await add(ANA, i, { img });
   await assert.rejects(add(ANA, 70, { img }), /sixty pictures/);
+  const again = "insert into entries (id, kind, day, body, img, at) values ('00000000-0000-0000-0000-000000000010', 'journal', '2026-12-28', 'changed', $1, now()) on conflict (user_id, id) do update set body = excluded.body, img = excluded.img returning body";
+  assert.equal((await as(ANA, again, [img]))[0].body, "changed"); // a full account can still change what it has
   await add(ANA, 71);
   await add(BEN, 10, { img });
   await db.exec(`delete from auth.users where id = '${ANA}'`);

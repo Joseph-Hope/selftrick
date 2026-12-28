@@ -43,7 +43,8 @@ export function compare(local, remote) {
   const there = new Map(remote.map((e) => [e.id, Date.parse(e.at)]));
   const newer = (e) => !there.has(e.id) || Date.parse(e.at) > there.get(e.id);
   return {
-    push: local.filter((e) => newer(e) && !(e.gone && !there.has(e.id))),
+    // Removals and writing go first, so that a full account can still make room and keep the words.
+    push: local.filter((e) => newer(e) && !(e.gone && !there.has(e.id))).sort((a, b) => Boolean(a.img) - Boolean(b.img)),
     pull: remote.filter((e) => !here.has(e.id) || Date.parse(e.at) > Date.parse(here.get(e.id).at)).map((e) => e.id),
   };
 }
