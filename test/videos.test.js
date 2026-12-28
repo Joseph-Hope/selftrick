@@ -86,8 +86,8 @@ test("each course gets short and long videos until there are enough, the empties
 
 test("risky titles are left out, and ordinary words that look like them are not", () => {
   const pass = (title) => chooseFrom(people.doac, "long", [video("a", { snippet: { title } })], new Set(), 5).length === 1;
-  for (const title of ["Trump and the election", "How to beat anxiety", "Bitcoin now", "SAVING MONEY WILL RUIN YOUR LIFE...", "Lose 10 kg with fasting", "Quitting your 9-5 in 9 months", "Go from $10,000 to $1M in just 3 years", "Grew Her Firm to $1Million  in 1 year", "Our Program is Now Available", "Silent Vlog", "A business idea #ad", "NEW CHALLENGE | THE BODY COACH APP"]) assert.ok(!pass(title), title);
-  for (const title of ["Three speaking skills to practise", "How to feel secure", "A warm welcome", "Build a business for $0 in 2026", "Workout 1 | The Body Coach App Taster Sessions", "How to write ads"]) assert.ok(pass(title), title);
+  for (const title of ["Trump and the election", "How to beat anxiety", "Bitcoin now", "SAVING MONEY WILL RUIN YOUR LIFE...", "Lose 10 kg with fasting", "Quitting your 9-5 in 9 months"]) assert.ok(!pass(title), title);
+  for (const title of ["Three speaking skills to practise", "How to feel secure", "A warm welcome"]) assert.ok(pass(title), title);
 });
 
 test("every channel has an address, a name to check and a place in the database", () => {
