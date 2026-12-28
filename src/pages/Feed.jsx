@@ -347,9 +347,12 @@ function End({ empty, did, onMore }) {
       <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
         {cards > 0 && <Link to="/cards/today" className="btn">Practise my flash cards</Link>}
         <Link to="/progress" className={`btn ${cards ? "line" : ""}`}>See how far I’ve come</Link>
-        <Link to="/journal" className="btn line">Write in my journal</Link>
         {onMore && <button type="button" className="btn line" onClick={onMore}>Keep going, 5 more videos</button>}
-        <Link to="/areas" className="btn line">Learn something else</Link>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Link to="/journal" className="chip inline-flex items-center">Write in my journal</Link>
+        <Link to="/games" className="chip inline-flex items-center">Play a mind game</Link>
+        <Link to="/areas" className="chip inline-flex items-center">Learn something else</Link>
       </div>
     </section>
   );

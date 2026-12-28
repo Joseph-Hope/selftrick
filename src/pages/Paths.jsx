@@ -62,6 +62,10 @@ export function Paths() {
             <span className="text-xl font-bold" style={{ fontStretch: "110%" }}>Flash cards</span>
             <span className="soft">Remember what you learned, or make your own</span>
           </Link>
+          <Link to="/games" className="flex flex-col gap-1 rounded-[18px] border-[1.5px] border-(--edge) px-5 py-4">
+            <span className="text-xl font-bold" style={{ fontStretch: "110%" }}>Mind games</span>
+            <span className="soft">Chess, pairs, memory and money sums</span>
+          </Link>
           <Link to="/buffett" className="flex flex-col gap-1 rounded-[18px] border-[1.5px] border-(--edge) px-5 py-4">
             <span className="text-xl font-bold" style={{ fontStretch: "110%" }}>Warren Buffett</span>
             <span className="soft">Patience, value and owning good businesses</span>

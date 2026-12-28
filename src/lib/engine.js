@@ -1,6 +1,7 @@
 // The rules behind the feed. Everything here is a plain function: state in, new state out.
 // No AI and no network. Days are written "YYYY-MM-DD" in the person's own time zone.
 import { film, paths } from "../content/paths.js";
+import { noGames } from "./games.js";
 import { journeys } from "../content/journeys.js";
 
 const GAPS = [2, 5, 12, 30]; // days until a learned lesson is checked again
@@ -35,6 +36,8 @@ export const defaults = {
   notes: {}, // "piano:0" or "video:<id>" -> { text, at }. An empty text means it was removed.
   cards: {}, // flash cards met so far: id -> { gap, due, at }
   mine: {}, // the person's own flash cards: id -> { q, a, at }. An empty question means it was removed.
+  games: noGames, // the best of each mind game, and the chess puzzles solved
+  chess: { level: 0, moves: [] }, // the game going on. It stays on the device.
   wishes: [],
   spend: [],
   focus: null,

@@ -99,3 +99,14 @@
 
 dialog { margin: auto; width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); border-radius: 26px; }
 dialog::backdrop { background: rgb(10 4 2 / 0.7); }
+
+/* The chess board. The piece you picked, the last move and the squares you can go to are shown by shape as well as colour. */
+.chess { --light: #ffe3cc; --dark: #dc8a5c; --note: #1a0d1f; }
+[data-theme="night"] .chess { --light: #e4d6ff; --dark: #9a78d8; }
+.chess button { position: relative; min-width: 0; min-height: 0; padding: 7%; background: var(--light); }
+.chess button[data-dark] { background: var(--dark); }
+.chess button[data-last] { box-shadow: inset 0 0 0 3px rgb(26 13 31 / 0.55); }
+.chess button[data-from] { box-shadow: inset 0 0 0 5px var(--note); }
+.chess button[data-target="move"]::after { content: ""; position: absolute; inset: 35%; border-radius: 50%; background: var(--note); }
+.chess button[data-target="take"]::after { content: ""; position: absolute; inset: 3%; border-radius: 50%; border: 4px dashed var(--note); }
+.chess button:focus-visible { outline: 4px solid #1d4ed8; outline-offset: -4px; }

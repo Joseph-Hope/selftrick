@@ -1,9 +1,10 @@
 // Decides what happens when progress on this device meets progress in the account.
 // Plain functions, with the account passed in, so the rules can be tested without a network.
 import { defaults, itemKey, refill } from "./engine.js";
+import { best } from "./games.js";
 
 // ADHD mode, reading settings, parked thoughts, daily checks and focus sessions are not on these lists. They never leave the device.
-const KEYS = ["v", "started", "problem", "plan", "picks", "levels", "wins", "learned", "day", "journeyDay", "active", "checks", "filmDone", "saved", "wishes", "spend", "seen", "liked", "passed", "clips", "hidden", "notes", "cards", "mine"];
+const KEYS = ["v", "started", "problem", "plan", "picks", "levels", "wins", "learned", "day", "journeyDay", "active", "checks", "filmDone", "saved", "wishes", "spend", "seen", "liked", "passed", "clips", "hidden", "notes", "cards", "mine", "games"];
 const PREFS = ["tone", "perDay", "streak", "clips"];
 const pick = (from, keys) => Object.fromEntries(keys.filter((k) => from[k] !== undefined).map((k) => [k, from[k]]));
 
@@ -49,6 +50,7 @@ export function merge(local, data, today) {
     notes: newest(cloud.notes, local.notes),
     cards: newest(cloud.cards, local.cards),
     mine: newest(cloud.mine, local.mine),
+    games: best(cloud.games, local.games),
     wishes: union(cloud.wishes, local.wishes, (w) => w.id),
     spend: union(cloud.spend, local.spend, (x) => x.id),
   };
