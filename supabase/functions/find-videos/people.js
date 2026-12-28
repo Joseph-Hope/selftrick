@@ -21,6 +21,17 @@ export const people = {
   centonomy: { handles: ["centonomy101"], name: /centonomy/i, min: 20000, search: "how to save and manage money" },
   abdaal: { handles: ["aliabdaal"], name: /ali abdaal/i, search: "productivity habits tips" },
   robbins: { handles: ["melrobbins"], name: /mel robbins/i, search: "how to stop procrastinating and start" },
+  // How the rich invest, chess and golf
+  felix: { handles: ["benfelixcsi"], name: /ben felix/i, search: "portfolio diversification index funds explained", long: "medium" },
+  bagel: { handles: ["ThePlainBagel"], name: /plain bagel/i, search: "investing explained portfolio wealthy", long: "medium" },
+  hmw: { handles: ["HowMoneyWorks"], name: /how money works/i, search: "how the rich spend and invest their money", long: "medium" },
+  gotham: { handles: ["GothamChess"], name: /gothamchess/i, search: "chess for beginners how to think", long: "medium" },
+  shiels: { handles: ["RickShielsPGA"], name: /rick shiels/i, search: "golf lesson for beginners", long: "medium" },
+  maude: { handles: ["DanielMaude"], name: /danny maude/i, search: "simple golf swing for beginners", long: "medium" },
+  // Motivation
+  motiversity: { handles: ["motiversity"], name: /^motiversity$/i, search: "discipline motivational speech", long: "medium" },
+  thomas: { ids: ["UC1d28mrBqCQliL_N48tZZiw"], name: /eric thomas|etthehiphoppreacher/i, search: "motivational speech never give up", long: "medium" },
+  stanford: { handles: ["stanford"], name: /^stanford/i, title: /commencement|graduat/i, search: "commencement address", long: "medium" },
   // Public speaking
   vinh: { handles: ["askvinh"], name: /vinh giang/i, search: "how to speak with confidence", long: "medium" },
   charisma: { handles: ["Charismaoncommand"], name: /charisma on command/i, search: "how to be confident when you speak", long: "medium" },

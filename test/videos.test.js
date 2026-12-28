@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { paths } from "../src/content/paths.js";
 import { greats, topics as subjects } from "../src/content/greats.js";
@@ -91,7 +91,8 @@ test("risky titles are left out, and ordinary words that look like them are not"
 });
 
 test("every channel has an address, a name to check and a place in the database", () => {
-  const sql = readFileSync(new URL("../supabase/migrations/20261229000000_channels_and_reports.sql", import.meta.url), "utf8");
+  const dir = new URL("../supabase/migrations/", import.meta.url);
+  const sql = readdirSync(dir).map((f) => readFileSync(new URL(f, dir), "utf8")).join("\n");
   for (const [id, p] of Object.entries(people)) {
     assert.ok(p.name && (p.ids ?? p.handles).length, id);
     assert.ok(sql.includes(`('${id}', `), id);

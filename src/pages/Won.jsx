@@ -31,6 +31,7 @@ export default function Won() {
             <span className="huge rise mt-3 block text-balance text-[clamp(3.6rem,18vw,4.8rem)] lg:text-[6.5rem]">{can}</span>
           </h1>
           {s.prefs.streak && !quiet && row > 1 && <span className="sticker text-[1.0625rem]">{row} day streak</span>}
+          {s.promise?.on && s.kept.includes(today) && <p className="font-bold">You kept your promise. Today’s videos are open.</p>}
         </div>
         <div className="flex flex-col gap-6">
           {path && <Curve shape="high" steps={part.of} at={at} label={`${at} of ${part.of} steps done in ${path.name}${part.week ? `, week ${part.week}` : ""}`} />}

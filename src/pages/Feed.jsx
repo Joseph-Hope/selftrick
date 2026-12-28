@@ -8,9 +8,11 @@ import Spend from "../components/Spend.jsx";
 import Watch from "../components/Watch.jsx";
 import { Curve, Flame, Icon, Routes } from "../components/ui.jsx";
 import { byGoal, greatOf, greats, topics } from "../content/greats.js";
+import { iconic } from "../content/iconic.js";
 import { film, paths } from "../content/paths.js";
 import { finish, itemKey, later, levelOf, reason, streak, stretch, visible } from "../lib/engine.js";
-import { moreClips, planClips, topicsFor } from "../lib/clips.js";
+import { isKept } from "../lib/promise.js";
+import { dayNumber, moreClips, planClips, topicsFor } from "../lib/clips.js";
 import { length, useApproved, useVideos } from "../lib/videos.js";
 import { dueCount } from "../lib/cards.js";
 import { useStore } from "../lib/store.jsx";
@@ -19,6 +21,7 @@ import { useStill } from "../lib/useStill.js";
 const looks = {
   piano: ["#c8240d", "rgb(255 122 31 / .9)", "#1a0e33", "rgb(124 58 237 / .75)"],
   invest: ["#120907", "rgb(200 36 13 / .85)", "#08060d", "rgb(124 58 237 / .6)"],
+  rich: ["#8f1408", "rgb(255 122 31 / .6)", "#1a0e33", "rgb(168 85 247 / .6)"],
   money: ["#a81b0a", "rgb(255 122 31 / .3)", "#2a1259", "rgb(168 85 247 / .6)"],
   stress: ["#120907", "rgb(255 122 31 / .5)", "#120a24", "rgb(168 85 247 / .6)"],
   start: ["#a81b0a", "rgb(255 122 31 / .7)", "#24123f", "rgb(168 85 247 / .55)"],
@@ -36,7 +39,8 @@ export default function Feed() {
   const [open, setOpen] = useState(null); // which small window is open: "spend" or "log"
   const videos = useVideos();
   const all = useApproved();
-  const show = s.prefs.clips && !quiet && all;
+  const waits = !isKept(s, today); // discipline mode: the lessons come before the videos
+  const show = s.prefs.clips && !quiet && !waits && all;
   const plan = s.clips?.date === today && s.clips.by ? s.clips : { by: {}, more: [] };
   const clipsOf = (ids = []) => (show ? ids.map((id) => all.find((v) => v.id === id)).filter((v) => v && !s.passed.includes(v.id)) : []);
   const [watch, setWatch] = useState(null);
@@ -120,7 +124,7 @@ export default function Feed() {
           </Fragment>
         ))}
         {clipsOf(plan.more).map((v) => clip(v))}
-        <End empty={!items.length} did={did} onMore={show && s.clips?.by && !s.prefs.adhd ? more : null} />
+        <End empty={!items.length} did={did} onMore={show && s.clips?.by && !s.prefs.adhd ? more : null} waits={waits} onBack={() => box.current.scrollTo(0, 0)} />
       </div>
       <p role="status" className={say ? "absolute inset-x-6 top-20 z-3 mx-auto w-fit rounded-2xl bg-white px-5 py-3 text-center font-semibold text-[#241009]" : "sr-only"}>
         {say}
@@ -327,16 +331,25 @@ function Clip({ video, about, onWatch, open }) {
   );
 }
 
-function End({ empty, did, onMore }) {
-  const { s, today } = useStore();
+function End({ empty, did, onMore, waits, onBack }) {
+  const { s, today, quiet } = useStore();
   const cards = dueCount(s, today);
   const gentle = s.prefs.tone === "gentle";
+  const line = iconic[dayNumber(today) % iconic.length];
   return (
     <section aria-label="End of today" className="relative flex flex-col justify-center gap-5 px-6 pt-20 pb-28 lg:pr-16 lg:pl-72">
-      <Routes className="w-72 lg:w-[30rem]" />
-      <h2 className="big text-[3.6rem]! lg:text-[6rem]!">{empty ? (did ? "You did today" : "Nothing for today") : "That is all for today"}</h2>
+      <Routes className={quiet ? "w-72 lg:w-[30rem]" : "w-[30rem] max-lg:hidden"} />
+      {!quiet && (
+        <figure className="max-w-xl border-l-4 border-(--hot) pl-4">
+          <blockquote className="text-[1.0625rem] font-bold">“{line.say}”</blockquote>
+          <figcaption className="small mt-1">{line.who}, {line.from}</figcaption>
+        </figure>
+      )}
+      <h2 className="big text-[3.6rem]! lg:text-[6rem]!">{waits && !empty ? "Your lessons come first" : empty ? (did ? "You did today" : "Nothing for today") : "That is all for today"}</h2>
       <p className="soft max-w-xl text-[1.0625rem]">
-        {empty
+        {waits && !empty
+          ? `Discipline mode is on. You promised ${s.promise.n === 1 ? "1 lesson" : `${s.promise.n} lessons`} a day, and ${did} ${did === 1 ? "is" : "are"} done. Then today’s videos open.`
+          : empty
           ? did
             ? gentle
               ? "Your feed is empty on purpose. The next step arrives tomorrow."
@@ -346,13 +359,14 @@ function End({ empty, did, onMore }) {
       </p>
       <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
         {cards > 0 && <Link to="/cards/today" className="btn">Practise my flash cards</Link>}
-        <Link to="/progress" className={`btn ${cards ? "line" : ""}`}>See how far I’ve come</Link>
+        {waits && !empty ? <button type="button" className={`btn ${cards ? "line" : ""}`} onClick={onBack}>Do my next lesson</button> : <Link to="/progress" className={`btn ${cards ? "line" : ""}`}>See how far I’ve come</Link>}
         {onMore && <button type="button" className="btn line" onClick={onMore}>Keep going, 5 more videos</button>}
       </div>
       <div className="flex flex-wrap gap-2">
         <Link to="/journal" className="chip inline-flex items-center">Write in my journal</Link>
         <Link to="/games" className="chip inline-flex items-center">Play a mind game</Link>
         <Link to="/areas" className="chip inline-flex items-center">Learn something else</Link>
+        {waits && <Link to="/discipline" className="chip inline-flex items-center">Change my promise</Link>}
       </div>
     </section>
   );

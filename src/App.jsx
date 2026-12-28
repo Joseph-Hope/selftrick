@@ -7,6 +7,7 @@ import { Adhd, Focus, Join, With } from "./pages/Adhd.jsx";
 import { Board, Goal, NewWish, Ways } from "./pages/Board.jsx";
 import Feed from "./pages/Feed.jsx";
 import { Cards, Deck } from "./pages/Cards.jsx";
+import Discipline from "./pages/Discipline.jsx";
 import { Course, Courses } from "./pages/Courses.jsx";
 import { Games, MindGame } from "./pages/Games.jsx";
 import Journal from "./pages/Journal.jsx";
@@ -27,7 +28,7 @@ const tabs = [
   ["paths", "Paths", ["paths", "journey", "buffett", "learn", "cards", "games"]],
   ["board", "Board", ["board"]],
   ["progress", "Progress", ["progress", "notes", "journal"]],
-  ["you", "You", ["you", "adhd", "account", "privacy", "videos", "totals"]],
+  ["you", "You", ["you", "adhd", "account", "privacy", "videos", "totals", "discipline"]],
 ];
 const without = ["", "problem", "plan", "areas", "level", "focus", "join"];
 
@@ -74,6 +75,7 @@ export default function App() {
             <Route path="/board/:id" element={<Goal />} />
             <Route path="/board/:id/ways" element={<Ways />} />
             <Route path="/progress" element={<Progress />} />
+            <Route path="/discipline" element={<Discipline />} />
             <Route path="/adhd" element={<Adhd />} />
             <Route path="/with" element={<With />} />
             <Route path="/you" element={<You />} />

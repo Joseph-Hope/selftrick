@@ -1,6 +1,7 @@
 // The rules behind the feed. Everything here is a plain function: state in, new state out.
 // No AI and no network. Days are written "YYYY-MM-DD" in the person's own time zone.
 import { film, paths } from "../content/paths.js";
+import { keep } from "./promise.js";
 import { noGames } from "./games.js";
 import { journeys } from "../content/journeys.js";
 
@@ -36,6 +37,8 @@ export const defaults = {
   notes: {}, // "piano:0" or "video:<id>" -> { text, at }. An empty text means it was removed.
   cards: {}, // flash cards met so far: id -> { gap, due, at }
   mine: {}, // the person's own flash cards: id -> { q, a, at }. An empty question means it was removed.
+  promise: null, // discipline mode: { on, n, when, since }. See promise.js.
+  kept: [], // the days a promise was kept
   games: noGames, // the best of each mind game, and the chess puzzles solved
   chess: { level: 0, moves: [] }, // the game going on. It stays on the device.
   wishes: [],
@@ -130,7 +133,8 @@ export const visible = (s) => (s.day?.queue ?? []).filter((i) => i.kind !== "nex
 export const markActive = (s, today) => (s.active.includes(today) ? s : { ...s, active: [...s.active, today].sort() });
 
 /** The person said "I can do it". */
-export function finish(s, item, today) {
+export const finish = (s, item, today) => keep(done(s, item, today), today);
+function done(s, item, today) {
   const day = { ...s.day, queue: s.day.queue.filter((i) => itemKey(i) !== itemKey(item)), did: [...s.day.did, itemKey(item)] };
   let next = markActive({ ...s, day, last: { ...item } }, today);
   if (item.kind === "film") return { ...next, filmDone: true };

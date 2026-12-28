@@ -38,6 +38,7 @@ export function You() {
           {admin && <RowLink to="/totals" title="Totals" text="Only you see this. How many people use each course" />}
           <RowLink to="/journal" title="Journal and photos" text="Write about your day, or take a picture of your progress" />
           <RowLink to="/notes" title="My notes" text="Everything you wrote on lessons and videos" />
+          <RowLink to="/discipline" title="Discipline mode" text={s.promise?.on ? "On. Your lessons come before the videos" : "Make a daily promise. Your lessons come before the videos"} />
           <RowLink to="/adhd" title="ADHD mode" text="Body doubling, tiny starts and less on the screen" />
           <RowLink to="/you/look" title="Look, text and sound" text="Colours, letters, text size and movement" />
           <RowLink to="/you/feed" title="What my feed knows" text="See and clear the choices it learns from" />

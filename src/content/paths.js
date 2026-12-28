@@ -101,6 +101,27 @@ export const paths = {
       { title: "Check who is asking", tip: "Look up a firm with the public regulator before you send money. Kenya has the Capital Markets Authority. South Korea has the Financial Supervisory Service.", can: "check a money firm", words: ["Look", "them", "up first"], say: ["A nice website proves nothing.", "Find the regulator’s site yourself. Do not use a link they send."], did: true },
     ],
   },
+  // Sources. Lessons 0, 1 and 2: Bender, Choi, Dyson and Robertson, "Millionaires Speak", Journal of Financial Economics, 2022
+  // (2,484 people in the United States with at least a million dollars to invest). Lesson 3: Fortune, 5 December 2026.
+  // Lesson 4: Whillans and others, "Buying time promotes happiness", PNAS, 2017. Lesson 6: Biggerstaff, Cicero and Puckett,
+  // "FORE! An Analysis of CEO Shirking", Management Science. Lesson 7: Sala and Gobet on what chess does and does not teach.
+  rich: {
+    name: "Lessons from the rich",
+    area: "Wealth",
+    line: "How they invest, spend and think, and what to copy",
+    lessons: [
+      { title: "They own things", tip: "List what you own that could still be worth something in ten years. Skills and tools count.", can: "tell earning from owning", words: ["Earn", "then", "own"], say: ["A study asked 2,484 American millionaires.", "About half of their invested money was in shares of companies."], did: true },
+      { title: "See your whole portfolio", tip: "Write four words: cash, things, skills, debts. Put one line under each. That is your picture today.", can: "say what a portfolio is", words: ["All of it", "on", "one page"], say: ["A portfolio is everything you own, seen together.", "You can have one before you have much money."], did: true },
+      { title: "Most do not bet on one", tip: "Ask yourself: if one thing I depend on stopped tomorrow, what is left?", can: "explain why one big bet is risky", words: ["One", "is not", "a plan"], say: ["In that study, 85 in 100 kept every single company small.", "None was more than a tenth of what they owned."] },
+      { title: "Live below what you can", tip: "Choose one thing you could buy bigger or newer, and keep the one you have.", can: "choose enough over more", words: ["Can buy.", "still", "will not"], say: ["Warren Buffett bought his house in 1958 for 31,500 dollars.", "He became one of the richest people alive and stayed in it."], did: true },
+      { title: "Buy time, not only things", tip: "Pick one chore you dislike. Could you swap it, share it or pay a little for it once?", can: "use money to win back time", words: ["Money", "can buy", "time"], say: ["In studies of over 6,000 people, those who spent on saving time were happier with life.", "Swapping chores with a friend costs nothing."], did: true },
+      { title: "Remember who is missing", tip: "Think of one success story you like. What luck or help was part of it?", can: "read success stories with care", words: ["You see", "only", "winners"], say: ["Many people took the same risks and lost. Nobody films them.", "Copy the habits that would help you even without luck."] },
+      { title: "Why golf?", tip: "Invite one person for a long walk this week. No phones. That is the useful part of golf.", can: "build trust without a meeting", words: ["Four hours", "one", "talk"], say: ["A round takes hours, with time to talk between shots.", "More is not better: in one study, firms did worse when the boss played the most."], did: true },
+      { title: "Why chess?", tip: "Open Mind games and solve one chess puzzle. Before you move, look at every check.", can: "look before you move", words: ["Look", "then", "move"], say: ["Chess rewards the person who looks once more.", "It will not make you smarter at everything. It does train you to stop and look."], did: true },
+      { title: "Ask for their best answer", tip: "Take one decision you face. Write what you would do, then the strongest thing that could go against it.", can: "plan for the other side", words: ["If I", "do this,", "then what?"], say: ["A chess player asks: what is their best reply?", "Do it for a price, a job offer or a hard talk."], did: true },
+      { title: "Choose your own enough", tip: "Finish this sentence: “I would have enough if...” Keep it where you can see it.", can: "say what enough means to you", words: ["How much", "is", "enough?"], say: ["Without a number, more is never enough.", "Yours can be small. It only has to be yours."], did: true },
+    ],
+  },
   business: {
     name: "Business",
     area: "Wealth",

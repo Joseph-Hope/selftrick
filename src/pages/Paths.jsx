@@ -7,7 +7,7 @@ import { feedPaths, itemKey, journeyOf, journeyWeek, levelOf, refill } from "../
 import { useStore } from "../lib/store.jsx";
 import { useClips } from "../lib/videos.js";
 
-const widths = { piano: "125%", invest: "100%", business: "92%", health: "78%", people: "66%" };
+const widths = { piano: "125%", invest: "100%", rich: "66%", business: "92%", health: "78%", people: "66%" };
 
 /** Put one path at the front of today's feed. */
 const front = (id, today) => (x) => {

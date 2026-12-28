@@ -51,6 +51,18 @@ export const decks = {
       ["How do you check a money firm?", "Look it up with the public regulator. Find the regulator’s site yourself, not through a link they send.", 9],
     ],
   },
+  rich: {
+    name: "Lessons from the rich",
+    note: "Teaching, not advice on what to buy.",
+    cards: [
+      ["What is a portfolio?", "Everything you own, seen together.", 1],
+      ["In a study of 2,484 American millionaires, how much of their invested money was in shares?", "About half. It was 53 percent on average.", 0],
+      ["Why keep any single company small in a portfolio?", "If it fails, you still have the rest.", 2],
+      ["What did people in the studies buy that went with being happier with life?", "Time. They paid to have fewer chores.", 4],
+      ["Why can success stories mislead you?", "You hear from the winners. People who took the same risk and lost are not in the story.", 5],
+      ["What should you ask before a big decision, as in chess?", "What is the best reply to this?", 8],
+    ],
+  },
   business: {
     name: "Business",
     cards: [

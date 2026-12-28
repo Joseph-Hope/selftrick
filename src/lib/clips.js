@@ -61,7 +61,7 @@ function picker(s, videos, used) {
   return { take, other };
 }
 
-const dayNumber = (date) => Math.round(Date.parse(`${date}T00:00:00Z`) / 864e5);
+export const dayNumber = (date) => Math.round(Date.parse(`${date}T00:00:00Z`) / 864e5);
 const inUse = (c) => new Set([...Object.values(c.by).flat(), ...c.more]);
 
 /** Give every lesson of today its videos. What was chosen earlier today stays as it is. `own` maps "path:lesson" to that lesson's video. */

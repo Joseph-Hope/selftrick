@@ -1,12 +1,16 @@
 // People and channels to learn from. The approved videos of each one are a course, with short and long videos.
 // To add one, add it here, in supabase/functions/find-videos/people.js and in the channels table.
 const health = "General information, not medical advice. If you have a health condition, are pregnant or have had problems with eating, ask a doctor first. Stop if something hurts.";
+const money = "To learn from, not advice on what to buy. Every investment can lose money.";
 const law = "General information, not legal advice. Laws differ between countries, so ask a lawyer where you live.";
 export const topics = {
   Business: {},
   Marketing: {},
   "AI and technology": {},
   Money: {},
+  "How the rich invest": { warn: money },
+  "Chess and golf": {},
+  Motivation: {},
   "Public speaking": {},
   Character: {},
   Podcasts: {},
@@ -19,9 +23,10 @@ export const topics = {
 /** Which topics go with a journey or a path. */
 export const byGoal = {
   money: ["Money", "Business"],
-  invest: ["Money", "Business"],
+  invest: ["Money", "How the rich invest", "Business"],
+  rich: ["How the rich invest", "Chess and golf", "Money"],
   business: ["Business", "Marketing", "Law and law firms", "Scenes from films and TV"],
-  start: ["Everyday life", "Character", "AI and technology"],
+  start: ["Everyday life", "Motivation", "Character", "AI and technology"],
   stress: ["Everyday life", "Character"],
   health: ["Fitness", "Food and meals"],
   people: ["Public speaking", "Character"],
@@ -42,6 +47,15 @@ export const greats = {
   futurepedia: { name: "Futurepedia", topic: "AI and technology", line: "AI tools, tested" },
   buffett: { name: "Warren Buffett", topic: "Money", line: "Patience, value and owning good businesses", to: "/buffett" },
   centonomy: { name: "Centonomy", topic: "Money", line: "Money lessons from Kenya" },
+  felix: { name: "Ben Felix", topic: "How the rich invest", line: "Portfolios and risk, explained with research. He works at an investment firm" },
+  bagel: { name: "The Plain Bagel", topic: "How the rich invest", line: "Investing ideas in plain words, from an analyst" },
+  hmw: { name: "How Money Works", topic: "How the rich invest", line: "How wealth, companies and big spending work" },
+  gotham: { name: "GothamChess", topic: "Chess and golf", line: "Chess for beginners, with Levy Rozman" },
+  shiels: { name: "Rick Shiels Golf", topic: "Chess and golf", line: "Golf from a coach, for beginners too" },
+  maude: { name: "Danny Maude", topic: "Chess and golf", line: "Simple golf lessons" },
+  motiversity: { name: "Motiversity", topic: "Motivation", line: "Strong speeches about not giving up" },
+  thomas: { name: "Eric Thomas", topic: "Motivation", line: "Speeches on hard work and purpose" },
+  stanford: { name: "Stanford", topic: "Motivation", line: "Famous speeches to students, such as the one by Steve Jobs" },
   doac: { name: "The Diary Of A CEO", topic: "Podcasts", line: "Steven Bartlett talks with people about work and life" },
   abdaal: { name: "Ali Abdaal", topic: "Everyday life", line: "Doing more of what matters to you" },
   robbins: { name: "Mel Robbins", topic: "Everyday life", line: "Habits, worry and getting started" },
